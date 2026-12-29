@@ -4,6 +4,8 @@ extends: default
 ignore-from-file: .gitignore
 
 rules:
+  comments:
+    min-spaces-from-content: 1
   document-start: disable
   empty-lines:
     level: error
