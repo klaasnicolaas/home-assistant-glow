@@ -38,8 +38,8 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
     </g>
     {[...S, ...L].map((w, i) => (
       <g class:list={['wire', w.color, i >= S.length && 'for-led']} data-wire={i < S.length ? w.k : `led-${w.k}`}>
-        <path class="case" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
-        <path class="core" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
+        <path class="case" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
+        <path class="core" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
         <circle cx="250" cy={w.y} r="6" />
         <text class="pin" x="236" y={w.y + 5} text-anchor="end" data-pin={w.at}>{label(w.at)}</text>
       </g>
@@ -84,6 +84,11 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
   [data-led='off'] .for-led { opacity: 0.12; }
   [data-focus] .wire { opacity: 0.22; transition: opacity 0.16s; }
   [data-focus] .wire[data-on] { opacity: 1; } [data-focus] .wire[data-on] .core { stroke-width: 8; }
+  /* Guided setup: wires appear one by one */
+  [data-build] .wire path { opacity: 0; } [data-build] .wire[data-state='in'] path { opacity: 1; }
+  [data-build] .wire[data-state='now'] path { opacity: 1; stroke-dasharray: 1.2; animation: draw 0.9s cubic-bezier(0.3, 0.6, 0.2, 1); } [data-build] .wire[data-state='now'] .core { stroke-width: 7; }
+  [data-build] .wire[data-state='now'] circle { r: 9px; }
+  @keyframes draw { from { stroke-dashoffset: 1.2; } to { stroke-dashoffset: 0; } }
   @media (max-width: 40rem) { .wiring { padding: 0.625rem 0.5rem 0.75rem; } .can, .name { display: none; } .pin, .module text { font-size: 25px; } .pin { transform: translateY(4px); } .module .nc { font-size: 20px; } .rgb text { font-size: 22px; } figcaption { padding-inline: 0.5rem; } }
 </style>
 

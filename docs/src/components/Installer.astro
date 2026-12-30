@@ -11,7 +11,7 @@ const host = import.meta.env.PUBLIC_FIRMWARE_URL ?? 'https://glow-energy.io';
 ---
 
 <div class="installer" data-installer>
-  <fieldset>
+  <fieldset hidden={setup}>
     <legend>Which firmware?</legend>
     {variants.map((v, i) => (
       <label><input type="radio" name="variant" value={v.id} data-manifest={`${host}/${v.manifest}/manifest.json`} checked={i === 0} /><span><b>{v.name}</b>{v.d}</span></label>
@@ -24,6 +24,7 @@ const host = import.meta.env.PUBLIC_FIRMWARE_URL ?? 'https://glow-energy.io';
 
 <style>
   .installer { display: grid; gap: 1.25rem; justify-items: start; }
+  fieldset[hidden] { display: none !important; }
   fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; border: 0; padding: 0; }
   legend { font-weight: 650; margin-bottom: 0.75rem; }
   label { display: flex; gap: 0.75rem; padding: 0.875rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); cursor: pointer; background: var(--surface); transition: border-color 0.16s; }
