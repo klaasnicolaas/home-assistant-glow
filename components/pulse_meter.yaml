@@ -74,6 +74,14 @@ globals:
     restore_value: true
     initial_value: '0'
 
+  # Session diagnostics are kept in RAM only.
+  - id: accepted_pulses
+    type: uint32_t
+    initial_value: '0'
+  - id: last_pulse_time
+    type: time_t
+    initial_value: '0'
+
 interval:
   # Roll over even if the meter is quiet, and pick up the first valid clock.
   - interval: 1s
@@ -81,6 +89,34 @@ interval:
       - script.execute:
           id: update_energy
           reading: -1
+      - lambda: |-
+          // One counter snapshot per second. Unsigned subtraction tolerates wrap.
+          static std::array<uint32_t, 60> history{};
+          static size_t slot = 0;
+          const uint32_t count = id(accepted_pulses);
+          const uint32_t recent = count - history[slot];
+          history[slot] = count;
+          slot = (slot + 1) % history.size();
+          if (slot % 5 != 0) return;
+
+          if (id(pulses_last_minute).state != recent) {
+            id(pulses_last_minute).publish_state(recent);
+          }
+
+          // ESPHome averages the time between edges across each processed batch.
+          const float rate = id(sensor_energy_pulse_meter).get_raw_state();
+          const float seconds = rate > 0 ? 60.0f / rate : NAN;
+          const float previous = id(pulse_interval).state;
+          if (seconds != previous && !(std::isnan(seconds) && std::isnan(previous))) {
+            id(pulse_interval).publish_state(seconds);
+          }
+
+          static time_t published = 0;
+          if (id(last_pulse_time) != published) {
+            published = id(last_pulse_time);
+            auto utc = ESPTime::from_epoch_utc(published);
+            id(last_pulse).publish_state(utc.strftime("%Y-%m-%dT%H:%M:%SZ"));
+          }
 
 script:
   - id: update_energy
@@ -96,6 +132,7 @@ script:
           auto &total = id(total_energy_kwh);
           if (!std::isfinite(total) || total < 0) total = 0;
 
+          const auto now = id(homeassistant_time).now();
           // ESPHome starts its pulse counter at zero on each boot.
           static double previous = 0;
           if (reading >= 0) {
@@ -103,12 +140,13 @@ script:
             previous = reading;
             if (delta > 0) {
               const double increment = delta / id(select_pulse_rate).state;
+              id(accepted_pulses) += static_cast<uint32_t>(delta);
+              if (now.is_valid()) id(last_pulse_time) = now.timestamp;
               total += increment;
               pending += increment;
             }
           }
 
-          const auto now = id(homeassistant_time).now();
           if (!now.is_valid()) return;
 
           const int today = now.year * 10000 + now.month * 100 + now.day_of_month;
@@ -168,3 +206,43 @@ sensor:
     state_class: total_increasing
     device_class: energy
     accuracy_decimals: 3
+
+  - platform: template
+    id: pulses_last_minute
+    name: 'Pulses in last minute'
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: pulse_interval
+    name: 'Average pulse interval'
+    entity_category: diagnostic
+    disabled_by_default: true
+    unit_of_measurement: s
+    device_class: duration
+    accuracy_decimals: 3
+    update_interval: never
+
+text_sensor:
+  - platform: template
+    id: last_pulse
+    name: 'Last pulse'
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: never
+
+  # Text keeps individual integer counts readable above the float precision limit.
+  - platform: template
+    id: session_pulses
+    name: 'Pulses since boot'
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 5s
+    lambda: |-
+      static uint32_t previous = 0;
+      const uint32_t count = id(accepted_pulses);
+      if (id(session_pulses).has_state() && count == previous) return {};
+      previous = count;
+      return std::to_string(count);
