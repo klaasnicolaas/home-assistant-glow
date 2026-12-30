@@ -1,0 +1,19 @@
+---
+import EditLink from 'virtual:starlight/components/EditLink';
+import Pagination from 'virtual:starlight/components/Pagination';
+import { repo } from '~/data/links';
+---
+
+<footer>
+  <div class="meta">
+    <EditLink />
+    <a href={`${repo}/discussions`}>Ask a question</a>
+  </div>
+  <Pagination />
+</footer>
+
+<style>
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 3.5rem 0 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.875rem; }
+  .meta :global(a) { color: var(--ink-2); text-decoration: none; }
+  .meta :global(a:hover) { color: var(--ink); }
+</style>

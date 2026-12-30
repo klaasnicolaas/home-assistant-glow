@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '~/layouts/Site.astro';
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+const intro = (b: string) => b.replace(/!\[.*?\]\(.*?\)/g, '').split('\n').find((l) => /^[A-Z]/.test(l))!.replace(/[*_`]|\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\p{Extended_Pictographic}[\u{1F3FB}-\u{1F3FF}\uFE0F]*/gu, '').replace(/ {2,}/g, ' ').replace(/\s+([!.,])/g, '$1');
+---
+
+<Site title="Blog | Home Assistant Glow" description="Releases and news from the Home Assistant Glow project.">
+  <div class="wrap page">
+    <h1 class="display text-h1">Blog</h1>
+    <ul>
+      {posts.map((p) => (
+        <li><a href={`/blog/${p.id}/`}>
+          <time class="num" datetime={p.data.date.toISOString().slice(0, 10)}>{p.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+          <div><h2 class="text-title">{p.data.title}</h2><p>{intro(p.body!)}</p></div>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</Site>
+
+<style>
+  .page { padding-block: 4rem 6rem; }
+  ul { margin-top: 3rem; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  a { display: grid; grid-template-columns: 12rem 1fr; gap: 0.5rem 2rem; padding: 1.75rem 0; text-decoration: none; }
+  time { color: var(--ink-3); font-size: 0.9375rem; padding-top: 0.2rem; }
+  h2 { font-weight: 650; transition: color 0.16s; } a:hover h2 { color: var(--blue); }
+  p { margin-top: 0.375rem; max-width: 44rem; color: var(--ink-2); }
+  @media (max-width: 40rem) { a { grid-template-columns: 1fr; } }
+</style>

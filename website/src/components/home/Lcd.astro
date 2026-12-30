@@ -1,0 +1,49 @@
+---
+/**
+ * The meter's display, drawn over the render. Digits are projected through the same
+ * camera (four corner points exported from the 3D scene), so they sit in the glass.
+ */
+import scene from '~/data/hero.json';
+const W = 1000, H = 880;
+const [a, b, c, d] = scene.lcd.map(([x, y]) => [x! * (W / 100), y! * (H / 100)]) as [number, number][];
+// Homography: unit square -> quad (a top-left, b top-right, c bottom-right, d bottom-left)
+const dx1 = b[0] - c[0], dx2 = d[0] - c[0], sx = a[0] - b[0] + c[0] - d[0];
+const dy1 = b[1] - c[1], dy2 = d[1] - c[1], sy = a[1] - b[1] + c[1] - d[1];
+const den = dx1 * dy2 - dx2 * dy1;
+const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+const at = (u: number, v: number) => {
+  const w = g * u + h * v + 1;
+  return `${(((b[0] - a[0] + g * b[0]) * u + (d[0] - a[0] + h * d[0]) * v + a[0]) / w).toFixed(2)},${(((b[1] - a[1] + g * b[1]) * u + (d[1] - a[1] + h * d[1]) * v + a[1]) / w).toFixed(2)}`;
+};
+const poly = (pts: number[][]) => pts.map(([u, v]) => at(u!, v!)).join(' ');
+// One digit cell: segments as hexagons, slightly slanted
+const cell = (x: number, y: number, w: number, hh: number) => {
+  const t = w * 0.17, r = hh / w, k = 0.16, G = 0.012;
+  const p = (u: number, v: number) => [x + u * w + (1 - v) * k * w * 0.9, y + v * hh];
+  const tv = (t / w) / r * 3.18;
+  const hz = (v: number) => [p(0.1, v), p(0.2, v - tv / 2), p(0.8, v - tv / 2), p(0.9, v), p(0.8, v + tv / 2), p(0.2, v + tv / 2)];
+  const vt = (u: number, v0: number, v1: number) => { const s = t / w / 2; return [p(u, v0 + G), p(u + s, v0 + tv / 2 + G), p(u + s, v1 - tv / 2 - G), p(u, v1 - G), p(u - s, v1 - tv / 2 - G), p(u - s, v0 + tv / 2 + G)]; };
+  return { a: hz(0.05), g: hz(0.5), d: hz(0.95), f: vt(0.08, 0.05, 0.5), b: vt(0.92, 0.05, 0.5), e: vt(0.08, 0.5, 0.95), c: vt(0.92, 0.5, 0.95) };
+};
+const cw = 0.068, gap = 0.024, x0 = 0.045;
+const digits = [...Array(8)].map((_, i) => cell(x0 + i * (cw + gap) + (i > 4 ? 0.014 : 0), 0.33, cw, 0.44));
+const dot = [[x0 + 5 * (cw + gap) - 0.012, 0.73], [x0 + 5 * (cw + gap) - 0.002, 0.73], [x0 + 5 * (cw + gap) - 0.002, 0.77], [x0 + 5 * (cw + gap) - 0.012, 0.77]];
+const slope = Math.atan2(c[1] - d[1], c[0] - d[0]) * (180 / Math.PI);
+const [ux, uy] = at(0.82, 0.765).split(',');
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="lcd" data-lcd aria-hidden="true">
+  {digits.map((segs) => (
+    <g data-digit>{Object.entries(segs).map(([s, pts]) => <polygon data-s={s} points={poly(pts as number[][])} />)}</g>
+  ))}
+  <polygon class="dot" points={poly(dot)} />
+  <text x={ux} y={uy} transform={`rotate(${slope} ${ux} ${uy})`}>kWh</text>
+</svg>
+
+<style>
+  .lcd { position: absolute; inset: 0; width: 100%; height: 100%; fill: #161d1a; mix-blend-mode: multiply; }
+  polygon { opacity: 0.05; }
+  .dot { opacity: 0.88; }
+  .lcd :global([style*='opacity: 1']) { opacity: 0.88 !important; }
+  text { font: 700 20px var(--font-sans); opacity: 0.88; }
+</style>

@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import Site from '~/layouts/Site.astro';
+import Installer from '~/components/Installer.astro';
+import light from '~/assets/img/part-board-light.webp';
+import dark from '~/assets/img/part-board-dark.webp';
+---
+
+<Site title="Install firmware | Home Assistant Glow" description="Install the Home Assistant Glow firmware from your browser, over USB.">
+  <div class="wrap page">
+    <div>
+      <h1 class="display text-h1">Install the firmware</h1>
+      <p class="lead">Plug the board into your computer and load Glow from this page. There is nothing to download.</p>
+      <Installer />
+    </div>
+    <aside>
+      <Image src={light} alt="An ESP32 board, ready for a USB cable" class="only-light" />
+      <Image src={dark} alt="An ESP32 board, ready for a USB cable" class="only-dark" />
+    </aside>
+    <section class="help">
+      <h2 class="text-title">If it does not work</h2>
+      <dl>
+        <div><dt>The board is not in the list</dt><dd>Try another USB cable. Some only carry power.</dd></div>
+        <div><dt>The installation fails</dt><dd>Hold down the <code>boot</code> button on the board and select <b>Install</b> again.</dd></div>
+        <div><dt>Connecting never finishes</dt><dd>Reconnect the cable and retry. <a class="link" href="/faq/spinning-connecting/">More about this problem</a></dd></div>
+        <div><dt>You already have a Glow</dt><dd>You can <a class="link" href="/docs/advanced/firmware-updates/">update it from Home Assistant</a>, without a cable.</dd></div>
+      </dl>
+    </section>
+  </div>
+</Site>
+
+<style>
+  .page { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 0 5rem; padding-block: clamp(2.5rem, 5vw, 4.5rem) 6rem; }
+  .lead { margin: 1.25rem 0 2.25rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink-2); max-width: 33rem; }
+  aside { display: grid; place-items: center; } aside :global(img) { width: min(100%, 21rem); height: auto; }
+  .help { grid-column: 1 / -1; margin-top: 4.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .help h2 { font-weight: 650; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 5rem; margin-top: 1.25rem; }
+  dt { font-weight: 650; } dd { color: var(--ink-2); margin-top: 0.125rem; }
+  code { padding: 0.125em 0.35em; font-size: 0.875em; background: var(--sunken); border-radius: 4px; }
+  @media (max-width: 60rem) { .page { grid-template-columns: 1fr; } aside { display: none; } }
+  @media (max-width: 40rem) { dl { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,55 @@
+---
+title: Wiring
+description: Connect the photodiode sensor and the status light to an ESP32, ESP32-C3 or ESP8266.
+sidebar:
+  order: 2
+---
+import WiringDiagram from '~/components/WiringDiagram.astro';
+import PinTable from '~/components/PinTable.astro';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
+
+Three wires connect the sensor to the board. Four more connect the status light, if you use one. Choose your board to see its pins.
+
+<WiringDiagram picker />
+
+:::caution[Check the labels first]
+Boards with the same name can have their pins in a different order. Follow the text printed on your board, not the position in a picture.
+:::
+
+## Connect the sensor
+
+<Steps>
+1. Unplug the USB cable.
+2. Connect **VCC** to **3V3**. Do not use the 5 V pin.
+3. Connect **GND** to any **GND** pin.
+4. Connect **DO** to the pulse pin of your board. **AO** stays empty.
+</Steps>
+
+## Pins for your board
+
+<PinTable />
+
+The status light needs a common cathode, so its longest leg goes to **GND**. It flashes red for every pulse and blue while Glow has no Wi-Fi.
+
+## Place the sensor
+
+Power Glow with the USB cable and hold the black bulb over the light on your meter. Turn the small screw on the blue block until the light on the sensor board follows the meter. Then fix the case in place, so that no daylight reaches the bulb.
+
+To be sure, [compare the counts](/docs/configuration/pulse-diagnostics/#compare-the-counts).
+
+## Use a different pin
+
+The pin is a substitution in the ESPHome configuration. After you [take control of the device](/docs/advanced/firmware-changes/), change it like this:
+
+```yaml title="your_glow_config.yaml" {2}
+substitutions:
+  pulse_pin: GPIO26
+```
+
+:::note
+A device you manage in ESPHome Builder no longer receives automatic updates from glow-energy.io.
+:::
+
+## Next step
+
+<LinkCard title="Install the firmware" href="/install/" description="From Chrome or Edge, over USB." />

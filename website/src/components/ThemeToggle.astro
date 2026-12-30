@@ -1,0 +1,32 @@
+---
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
+---
+
+<button type="button" class="toggle" data-theme-toggle aria-label="Switch between light and dark theme">
+  <Moon class="only-light" size={19} stroke-width={1.75} aria-hidden="true" />
+  <Sun class="only-dark" size={19} stroke-width={1.75} aria-hidden="true" />
+</button>
+
+<style>
+  .toggle { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); background: none; border: 0; cursor: pointer; transition: color 0.16s, background-color 0.16s; }
+  .toggle:hover { color: var(--ink); background: var(--sunken); }
+</style>
+
+<script>
+  const key = 'starlight-theme'; // shared with Starlight, so docs and site agree
+  const read = () => { try { return localStorage.getItem(key); } catch { return null; } };
+  const apply = (theme: string) => {
+    document.documentElement.dataset.theme = theme;
+    document.dispatchEvent(new CustomEvent('glow:theme'));
+  };
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, next); } catch {}
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => apply(next));
+      else apply(next);
+    }),
+  );
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!read()) apply(e.matches ? 'dark' : 'light'); });
+</script>

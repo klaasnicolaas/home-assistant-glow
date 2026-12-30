@@ -1,0 +1,34 @@
+---
+import { repo } from '~/data/links';
+import Wordmark from './Wordmark.astro';
+const columns = [
+  { title: 'Build', links: [['Guided setup', '/setup/'], ['Install firmware', '/install/'], ['Parts list', '/docs/hardware/parts/'], ['Printed cases', '/docs/hardware/cases/']] },
+  { title: 'Documentation', links: [['Introduction', '/docs/introduction/'], ['Wiring', '/docs/hardware/wiring/'], ['Energy dashboard', '/docs/configuration/energy-dashboard/'], ['FAQ', '/faq/']] },
+  { title: 'Project', links: [['GitHub', repo], ['Discussions', `${repo}/discussions`], ['Report a problem', `${repo}/issues`], ['Blog', '/blog/'], ['Sponsor', 'https://github.com/sponsors/klaasnicolaas']] },
+];
+---
+
+<footer>
+  <div class="wrap grid gap-y-12 md:grid-cols-[1.4fr_repeat(3,1fr)] gap-x-8 py-16">
+    <div>
+      <Wordmark />
+      <p class="about">An open-source project by <a class="link" href="https://github.com/klaasnicolaas">Klaas Schoute</a>, built with ESPHome and released under the MIT licence.</p>
+    </div>
+    {columns.map((c) => (
+      <nav aria-label={c.title}>
+        <h2>{c.title}</h2>
+        <ul>{c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); font-size: 0.9375rem; }
+  .about { max-width: 19rem; margin-top: 1rem; color: var(--ink-2); line-height: 1.6; }
+  .about .link { font-weight: 500; color: inherit; }
+  h2 { font-size: 0.9375rem; font-weight: 650; margin-bottom: 0.875rem; }
+  li a { display: inline-block; padding: 0.25rem 0; color: var(--ink-2); text-decoration: none; transition: color 0.16s; }
+  li a:hover { color: var(--ink); }
+  @media (max-width: 48rem) { .wrap { grid-template-columns: 1fr 1fr; } .wrap > div { grid-column: 1 / -1; } }
+</style>

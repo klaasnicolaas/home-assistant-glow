@@ -1,0 +1,93 @@
+---
+// Illustrative day: kWh per hour. Evening cooking at 18:00, washing machine at 11:00.
+const kwh = [0.11, 0.1, 0.1, 0.09, 0.1, 0.12, 0.24, 0.52, 0.41, 0.22, 0.26, 0.83, 0.64, 0.31, 0.24, 0.22, 0.29, 0.58, 1.46, 0.97, 0.52, 0.44];
+const sum = kwh.reduce((a, b) => a + b, 0);
+const MAX = 1.5;
+const slots = Array.from({ length: 24 }, (_, h) => kwh[h]);
+const pct = (v: number) => `${(v / MAX) * 100}%`;
+const hour = (h: number) => `${String(h).padStart(2, '0')}:00`;
+---
+
+<section class="ha">
+  <div class="wrap inner">
+    <div class="copy">
+      <h2 class="display text-h2">Every flash tells you more</h2>
+      <p>Home Assistant turns a day of flashes into a picture you can act on: what the house draws when everyone is asleep, what dinner costs, and whether the washing machine is still running.</p>
+      <p>Add <b>Daily Energy</b> or <b>Total Energy</b> to the Energy dashboard for history and costs, or use <b>Power Consumption</b> in your own automations.</p>
+      <a class="link" href="/docs/configuration/energy-dashboard/">Set up the Energy dashboard</a>
+    </div>
+
+    <figure class="chart" data-chart>
+      <figcaption>
+        <div><span class="k">Today</span><span class="v display num">{sum.toFixed(2)} kWh</span></div>
+        <div><span class="k">Right now</span><span class="v display num"><span data-ha-watts>640</span> W</span></div>
+        <p class="read num" data-read aria-hidden="true">Electricity use per hour</p>
+      </figcaption>
+      <div class="plot">
+        <div class="grid" aria-hidden="true">{[1.5, 1, 0.5, 0].map((v) => <span style={`bottom:${pct(v)}`}><em class="num">{v === 0 ? '0' : v.toFixed(1)}{v === 1.5 ? ' kWh' : ''}</em></span>)}</div>
+        <div class="bars" role="img" aria-label="Example day. Use is lowest at night at about 0.1 kWh per hour, rises to 0.8 kWh at 11:00 and peaks at 1.5 kWh at 18:00.">
+          {slots.map((v, h) => (
+            <div class="slot" data-h={hour(h)} data-v={v?.toFixed(2) ?? ''}>
+              {v !== undefined && <i class:list={{ current: h === kwh.length - 1 }} style={`height:${pct(v)}`} />}
+            </div>
+          ))}
+        </div>
+        <span class="tag" style="left:calc(18.5/24*100%); bottom:calc(1.46/1.5*100% + 0.5rem)">Cooking dinner</span>
+        <span class="tag" style="left:calc(11.5/24*100%); bottom:calc(0.83/1.5*100% + 0.5rem)">Washing machine</span>
+      </div>
+      <div class="axis num" aria-hidden="true">{[0, 6, 12, 18].map((h) => <span style={`left:${(h / 24) * 100}%`}>{hour(h)}</span>)}</div>
+      <p class="note">Example data, drawn in the style of the Energy dashboard.</p>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ha { background: var(--sunken); padding-block: clamp(4.5rem, 8vw, 7rem); }
+  .inner { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
+  .copy p { margin-top: 1.25rem; color: var(--ink-2); line-height: 1.65; }
+  .copy b { font-weight: 650; color: var(--ink); }
+  .copy .link { display: inline-block; margin-top: 1.5rem; }
+  .chart { background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-lift); padding: 1.75rem 1.75rem 1.25rem; }
+  figcaption { display: flex; gap: 2.5rem; align-items: flex-end; }
+  .k { display: block; font-size: 0.875rem; color: var(--ink-2); }
+  .v { font-size: 1.875rem; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+  .read { margin-left: auto; font-size: 0.9375rem; color: var(--ink-2); padding-bottom: 0.25rem; }
+  .plot { position: relative; height: 17rem; margin: 2.75rem 0 0 2.25rem; }
+  .grid span { position: absolute; inset-inline: 0; border-top: 1px solid var(--line); }
+  .grid em { position: absolute; right: calc(100% + 0.625rem); top: -0.6rem; font-style: normal; font-size: 0.8125rem; line-height: 1.2rem; color: var(--ink-3); white-space: nowrap; }
+  .grid span:first-child em { right: auto; left: -2.25rem; top: -1.5rem; }
+  .bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(24, 1fr); }
+  .slot { display: flex; align-items: flex-end; justify-content: center; }
+  .slot i { width: calc(100% - 3px); max-width: 1.375rem; border-radius: 3px 3px 0 0; background: var(--blue); transition: opacity 0.12s; }
+  .bars:hover .slot:not(:hover) i { opacity: 0.45; }
+  .slot i.current { background: color-mix(in srgb, var(--blue) 55%, var(--surface)); }
+  .tag { position: absolute; translate: -50% 0; font-size: 0.8125rem; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none; }
+  .axis { position: relative; height: 1.5rem; margin: 0.5rem 0 0 2.25rem; font-size: 0.8125rem; color: var(--ink-3); }
+  .axis span { position: absolute; }
+  .note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--ink-3); }
+  @media (max-width: 60rem) { .inner { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) {
+    .chart { margin-inline: -0.5rem; padding: 1.25rem 1.125rem 1rem; }
+    figcaption { flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+    .v { font-size: 1.625rem; }
+    .read { margin-left: 0; width: 100%; }
+    .plot { height: 13rem; margin-left: 1.75rem; } .axis { margin-left: 1.75rem; }
+    .grid span:first-child em { left: -1.75rem; }
+    .slot i { width: calc(100% - 2px); }
+  }
+</style>
+
+<script>
+  import { onPulse, watts } from '~/scripts/pulse';
+  const chart = document.querySelector<HTMLElement>('[data-chart]')!;
+  const read = chart.querySelector('[data-read]')!;
+  const idle = read.textContent!;
+  const bars = chart.querySelector('.bars')!;
+  bars.addEventListener('pointerover', (e) => {
+    const s = (e.target as HTMLElement).closest<HTMLElement>('.slot');
+    read.textContent = s?.dataset.v ? `${s.dataset.h}, ${s.dataset.v} kWh` : idle;
+  });
+  bars.addEventListener('pointerleave', () => (read.textContent = idle));
+  const w = chart.querySelector('[data-ha-watts]')!;
+  onPulse((p) => (w.textContent = watts(p.watts)));
+</script>

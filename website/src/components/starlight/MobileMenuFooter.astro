@@ -1,0 +1,16 @@
+---
+import { nav, repo } from '~/data/links';
+---
+
+<div class="site">
+  <a href="/">Home</a>
+  {nav.filter((n) => n.label !== 'Docs' && n.label !== 'FAQ').map((l) => <a href={l.href}>{l.label}</a>)}
+  <a href={repo}>GitHub</a>
+  <a class="btn btn-primary" href="/install/">Install firmware</a>
+</div>
+
+<style>
+  .site { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; padding: 1rem 0 2rem; border-top: 1px solid var(--line); }
+  a:not(.btn) { padding: 0.625rem 0; color: var(--ink); font-weight: 550; text-decoration: none; }
+  .btn { grid-column: 1 / -1; margin-top: 1rem; }
+</style>

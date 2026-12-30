@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+const all = (await getCollection('docs')).filter((d) => d.id.startsWith('faq/'));
+const of = (ids: string[]) => ids.map((i) => all.find((d) => d.id === `faq/${i}`)!).filter(Boolean);
+const groups = [
+  ['Readings look wrong', of(['ghost-pulses', 'abrupt-consumption-with-solar', 'daily-energy-reset', 'reduce-sensor-data', 'wrong-soldered-diode'])],
+  ['Installing', of(['spinning-connecting', 'failed-download-manifest', 'encryption-key-required'])],
+  ['Your own firmware', of(['out-of-memory', 'how-to-set-ota-password'])],
+] as const;
+---
+
+{groups.map(([title, items]) => (
+  <>
+    <h2 id={title.toLowerCase().replace(/ /g, '-')}>{title}</h2>
+    <ul class="faq not-content">{items.map((d) => <li><a href={`/${d.id}/`}><b>{d.data.title}</b>{d.data.description && d.data.description !== d.data.title && <span>{d.data.description}</span>}</a></li>)}</ul>
+  </>
+))}
+
+<style>
+  h2 { margin-bottom: 1rem; }
+  .faq { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  a { display: grid; gap: 0.125rem; padding: 0.875rem 0; text-decoration: none; color: var(--ink); }
+  b { font-weight: 600; } a:hover b { color: var(--blue); }
+  span { font-size: 0.9375rem; color: var(--ink-2); }
+</style>

@@ -1,0 +1,37 @@
+---
+title: Introduction
+description: What Home Assistant Glow is, how it works and whether it fits your electricity meter.
+sidebar:
+  order: 1
+---
+import { Image } from 'astro:assets';
+import photo from '~/assets/img/real-glow.jpg';
+
+Home Assistant Glow reads an electricity meter that has no data port. Many meters have a small light that blinks as you use energy. Glow places a light sensor over it, counts the flashes and passes the result to [Home Assistant](https://www.home-assistant.io) through [ESPHome](https://esphome.io).
+
+You build it yourself from a microcontroller, a sensor board and a few wires. A [3D-printed case](/docs/hardware/cases/) hides it neatly in your meter cupboard.
+
+<Image src={photo} alt="A finished Glow in yellow printed cases on a Kamstrup meter" />
+
+## Will it work with my meter?
+
+Look for a light on the front of the meter with a number and **imp/kWh** next to it, for example `1000 imp/kWh`. Write the number down. You need it when you [set the pulse rate](/docs/configuration/pulse-rate/).
+
+If your meter has S0 terminals instead of a light, read [Using an S0 port](/docs/advanced/s0-port/).
+
+:::tip[Your meter has a P1 port?]
+Then you may not need Glow. A P1 reader gets its readings from the meter's own data port.
+:::
+
+## What you get in Home Assistant
+
+| Sensor | Unit | What it tells you |
+| --- | --- | --- |
+| Power Consumption | W | What your home uses right now, from the time between two flashes |
+| Daily Energy | kWh | Energy used since midnight |
+| Total Energy | kWh | Energy counted since you installed Glow, or since the value you set |
+| Measurement status | | Waiting for pulses, Measuring or No recent pulses |
+
+## Where it comes from
+
+Klaas Schoute started Glow in 2021 during an internship at [Nabu Casa](https://www.nabucasa.com), while working on energy management for Home Assistant. Home Assistant 2021.8 introduced the Energy dashboard, but not everyone has a smart meter with a P1 port to feed it.

@@ -1,0 +1,68 @@
+---
+title: Getting started
+description: Everything from buying parts to your first reading, on one page.
+sidebar:
+  order: 2
+---
+import { Steps, Tabs, TabItem, LinkButton } from '@astrojs/starlight/components';
+
+This page covers the whole build. If you prefer one step at a time, with the wiring for your own board, use the [guided setup](/setup/).
+
+## Gather the parts
+
+You need an ESP board, an LM393 photodiode board, three jumper wires and, if you want one, an RGB status light. See the [parts list](/docs/hardware/parts/) for details and shops.
+
+## Connect the parts
+
+Follow the [wiring diagram](/docs/hardware/wiring/) for your board. Check the labels on the board before you power it.
+
+## Install the firmware
+
+:::note
+Use Chrome, Edge or another Chromium-based browser on a computer. Installing does not work from a phone or tablet.
+:::
+
+<Steps>
+1. Connect the board to your computer with a USB cable.
+2. Open the [installer](/install/), choose **Standard** or **Basic** and select **Connect**.
+3. Pick the USB serial port from the list and select **Connect**.
+4. Select **Install Home Assistant Glow**, then **Install**. If it fails, hold down the `boot` button on the board and try again.
+5. Select **Next**, choose your 2.4 GHz Wi‑Fi network and enter the password.
+</Steps>
+
+## Add Glow to Home Assistant
+
+<Tabs>
+<TabItem label="From the installer">
+Select **Add to Home Assistant** once Wi‑Fi is set up, then **Open the link**. Home Assistant opens and asks to set up the device. Select **OK**.
+
+![The My Home Assistant page that opens your own instance](~/assets/docs/my-link.png)
+</TabItem>
+<TabItem label="Auto-discovery">
+Open [Settings > Devices & services](https://my.home-assistant.io/redirect/integrations/). Glow appears as a discovered device on the same network. Select **Configure**, then **Submit**.
+
+![Glow as a discovered device](~/assets/docs/auto-discovery.png)
+</TabItem>
+</Tabs>
+
+:::note
+Home Assistant asks for an encryption key? The device was probably adopted in ESPHome Builder. See [Home Assistant asks for encryption key](/faq/encryption-key-required/).
+:::
+
+## Check that pulses arrive
+
+On the Glow device page, look at **Measurement status** under **Diagnostics**.
+
+- **Waiting for pulses**: Glow has not seen a flash since it started.
+- **Measuring**: Glow is counting.
+- **No recent pulses**: Glow has seen flashes before, but none for five minutes. That is normal when you use little power. If the light does flash, check the position of the sensor.
+
+## Set the pulse rate
+
+Enter the number printed next to **imp/kWh** on your meter. Glow uses `1000` until you change it. You can edit **Pulse rate** on the device page in Home Assistant or in Glow's own web page, at its IP address.
+
+![The pulse rate setting on Glow's own web page](~/assets/docs/pulse_rate-webserver.png)
+
+## Close it up
+
+Print the [case](/docs/hardware/cases/), or mount Glow in your own way. Next, [add it to the Energy dashboard](/docs/configuration/energy-dashboard/).

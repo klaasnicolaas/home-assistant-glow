@@ -1,0 +1,69 @@
+---
+/** The visitor plays the sensor: tap along with the meter and read your own power. */
+---
+
+<div class="tap" data-tap>
+  <div class="words">
+    <h3 class="text-title">Try it now, without any hardware</h3>
+    <p>Stand at your meter with your phone. Tap the button each time the light flashes. After two taps you know how much power your home is using.</p>
+    <p class="result" aria-live="polite"><span data-tap-value class="display num">– W</span><span data-tap-note>Waiting for your first tap</span></p>
+  </div>
+  <button type="button" data-tap-button><span class="ring"><span class="dome"></span></span><span class="label">Tap on every flash</span></button>
+  <button type="button" class="link reset" data-tap-reset hidden>Start over</button>
+</div>
+
+<style>
+  .tap { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2rem 2.5rem; align-items: center; }
+  h3 { font-weight: 650; }
+  .words > p:not(.result) { margin-top: 0.75rem; color: var(--ink-2); max-width: 27rem; }
+  .result { display: grid; margin-top: 1.5rem; color: var(--ink-2); font-size: 0.9375rem; }
+  .result .display { font-size: 2.75rem; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); }
+  [data-tap-button] { display: grid; justify-items: center; gap: 0.875rem; cursor: pointer; font-size: 0.9375rem; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .ring { display: grid; place-items: center; width: 10.5rem; height: 10.5rem; border-radius: 50%; background: linear-gradient(150deg, #3a434d, #14191f); box-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 14px 28px -14px rgb(14 27 43 / 0.45); }
+  :global(:root[data-theme='dark']) .ring { background: linear-gradient(150deg, #2c3947, #0b121b); box-shadow: 0 0 0 1px var(--line-strong); }
+  .dome { width: 7.75rem; height: 7.75rem; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #f0c98a, #c98a2f 45%, #8d5b16 100%); transition: background 0.6s, box-shadow 0.6s, scale 0.12s; }
+  [data-tap-button]:hover .dome { background: radial-gradient(circle at 36% 30%, #f8d79d, #dc9a38 45%, #9c661b 100%); }
+  [data-tap-button]:active .dome { scale: 0.975; }
+  [data-tap-button][data-hit] .dome { background: radial-gradient(circle at 42% 38%, #fffbe8, #ffc845 42%, #ff9d00 100%); box-shadow: 0 0 34px 4px color-mix(in srgb, var(--glow) 70%, transparent); transition-duration: 0.02s; }
+  [data-tap-button]:focus-visible { outline-offset: 8px; border-radius: 1rem; }
+  .reset { position: absolute; right: 0; bottom: -2.25rem; width: 10.5rem; text-align: center; font-size: 0.9375rem; cursor: pointer; }
+  @media (max-width: 34rem) { .tap { grid-template-columns: 1fr; justify-items: start; } [data-tap-button] { justify-self: center; } .reset { position: static; justify-self: center; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tap]').forEach((el) => {
+    const button = el.querySelector<HTMLButtonElement>('[data-tap-button]')!;
+    const value = el.querySelector('[data-tap-value]')!;
+    const note = el.querySelector('[data-tap-note]')!;
+    const reset = el.querySelector<HTMLButtonElement>('[data-tap-reset]')!;
+    let taps: number[] = [];
+    let rate = 1000;
+    const show = () => {
+      reset.hidden = !taps.length;
+      if (!taps.length) { value.textContent = '– W'; note.textContent = 'Waiting for your first tap'; return; }
+      if (taps.length === 1) { value.textContent = '– W'; note.textContent = 'Got it. Now wait for the next flash.'; return; }
+      const gap = (taps.at(-1)! - taps[0]!) / (taps.length - 1) / 1000;
+      const w = 3_600_000 / (gap * rate);
+      const round = w > 1000 ? 50 : w > 200 ? 10 : 5;
+      value.textContent = `${(Math.round(w / round) * round).toLocaleString('en-US')} W`;
+      note.textContent = w > 18000 ? 'That is a lot. Tap only when the light flashes.' : `${gap.toFixed(1)} seconds between flashes, at ${rate.toLocaleString('en-US')} imp/kWh`;
+    };
+    button.addEventListener('pointerdown', (e) => { if (e.button === 0) hit(); });
+    button.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hit(); } });
+    // Assistive technology fires a click with no pointer or key event before it
+    button.addEventListener('click', (e) => { if (e.detail === 0) hit(); });
+    let prev = 0;
+    function hit() {
+      const now = performance.now();
+      if (now - prev < 60) return;
+      prev = now;
+      taps.push(now);
+      if (taps.length > 6) taps.shift();
+      button.dataset.hit = '';
+      setTimeout(() => delete button.dataset.hit, 110);
+      show();
+    }
+    reset.addEventListener('click', () => { taps = []; show(); button.focus(); });
+    document.addEventListener('glow:rate', (e) => { rate = (e as CustomEvent<number>).detail; show(); });
+  });
+</script>
