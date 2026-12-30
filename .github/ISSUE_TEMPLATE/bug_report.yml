@@ -25,7 +25,7 @@ body:
       options:
         - ESP32
         - ESP32-C3
-        - ESP8266
+        - ESP8266 (legacy, last release 5.0.0)
         - Other (please specify in description)
     validations:
       required: true

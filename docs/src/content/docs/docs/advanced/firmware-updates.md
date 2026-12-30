@@ -5,7 +5,9 @@ sidebar:
   order: 4
 ---
 
-Glow checks for new versions by itself. When there is one, Home Assistant shows it on the **Settings** page.
+Using an **ESP8266**? [Version 5.0.0 is the last release for your board](/faq/esp8266/).
+
+On ESP32 and ESP32-C3 boards, Glow checks for new versions by itself. When there is one, Home Assistant shows it on the **Settings** page.
 
 ## From Home Assistant
 
@@ -38,7 +40,6 @@ Use this if you do not use Home Assistant, or if the update fails there.
     | --- | --- | --- |
     | ESP32 | [Download](https://glow-energy.io/home-assistant-glow/esp32/home-assistant-glow-esp32.ota.bin) | [Download](https://glow-energy.io/glow-basic/esp32/glow-basic-esp32.ota.bin) |
     | ESP32-C3 | [Download](https://glow-energy.io/home-assistant-glow/esp32c3/home-assistant-glow-esp32c3.ota.bin) | [Download](https://glow-energy.io/glow-basic/esp32c3/glow-basic-esp32c3.ota.bin) |
-    | ESP8266 | [Download](https://glow-energy.io/home-assistant-glow/esp8266/home-assistant-glow-esp8266.ota.bin) | [Download](https://glow-energy.io/glow-basic/esp8266/glow-basic-esp8266.ota.bin) |
 
 2. Open Glow's IP address in your browser.
 3. Scroll to **OTA Update** and choose the file.

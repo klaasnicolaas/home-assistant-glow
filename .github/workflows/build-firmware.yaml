@@ -83,7 +83,7 @@ jobs:
       max-parallel: 5
       fail-fast: false
       matrix:
-        device: [esp32, esp32c3, esp8266]
+        device: [esp32, esp32c3]
         variant: [standard, basic]
         include:
           - variant: standard

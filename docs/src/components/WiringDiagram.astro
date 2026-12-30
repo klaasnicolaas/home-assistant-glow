@@ -120,6 +120,6 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
         if (step) { e.preventDefault(); go(picks[(i + step + picks.length) % picks.length]!); }
       });
     });
-    if (picks.length) { let saved = null; try { saved = localStorage.getItem(boardKey); } catch {} set(saved ?? el.dataset.board!); }
+    if (picks.length) { let saved = null; try { saved = localStorage.getItem(boardKey); } catch {} set(saved && pins[saved] ? saved : el.dataset.board!); }
   });
 </script>
