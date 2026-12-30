@@ -1,5 +1,5 @@
 ---
-name: Test energy calculations
+name: Tests
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
       - home-assistant-glow/**
       - tests/**
       - pyproject.toml
-      - .github/workflows/test-energy.yaml
+      - .github/workflows/tests.yaml
   push:
     branches: [develop]
     paths:
@@ -18,7 +18,7 @@ on:
       - home-assistant-glow/**
       - tests/**
       - pyproject.toml
-      - .github/workflows/test-energy.yaml
+      - .github/workflows/tests.yaml
   workflow_dispatch:
 
 permissions:
