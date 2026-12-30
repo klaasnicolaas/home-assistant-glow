@@ -33,22 +33,23 @@ The status light needs a common cathode, so its longest leg goes to **GND**. It 
 
 ## Place the sensor
 
-Power Glow with the USB cable and hold the black bulb over the light on your meter. Turn the small screw on the blue block until the light on the sensor board follows the meter. Then fix the case in place, so that no daylight reaches the bulb.
+<Steps>
+1. Power Glow with the USB cable. A light on the sensor board shows that it has power.
+2. Hold the black bulb over the light on your meter.
+3. Turn the small screw on the blue block until the second light on the sensor board follows the meter. It should go on and off with every flash.
+4. Fix the sensor in place. No daylight should reach the bulb.
+</Steps>
 
-To be sure, [compare the counts](/docs/configuration/pulse-diagnostics/#compare-the-counts).
+Not sure that Glow sees every flash? [Compare the counts](/docs/configuration/pulse-diagnostics/#compare-the-counts). If the light on the sensor board never changes, see [Glow does not see any pulses](/faq/wrong-soldered-diode/).
 
 ## Use a different pin
 
-The pin is a substitution in the ESPHome configuration. After you [take control of the device](/docs/advanced/firmware-changes/), change it like this:
+This needs [your own firmware](/docs/advanced/firmware-changes/). Add the pin under the `substitutions:` line that is already in your configuration:
 
 ```yaml title="your_glow_config.yaml" {2}
 substitutions:
-  pulse_pin: GPIO26
+  pulse_pin: GPIO27
 ```
-
-:::note
-A device you manage in ESPHome Builder no longer receives automatic updates from glow-energy.io.
-:::
 
 ## Next step
 

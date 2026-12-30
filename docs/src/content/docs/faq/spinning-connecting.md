@@ -1,18 +1,20 @@
 ---
-title: "Connecting never finishes"
-description: "What to do when the connecting keeps spinning during the installation process"
+title: "The installer cannot reach the board"
+description: "The board is not in the list, or Connecting never finishes."
 sidebar:
   order: 6
 ---
 
-![Spinning connecting](~/assets/docs/spinning_connecting.png)
+## The board is not in the list
 
-This error can occur during the installation process and is usually caused by a bad connection between the ESP and the computer. This can be caused by a bad USB cable, a bad USB port or a bad connection on the ESP itself. If you open developer tools in your browser (F12) and go to the console tab, you may see the following error:
+1. **Try another USB cable.** Many cables only carry power. Use one that also works for copying files, from a phone for example.
+2. **Try another USB port,** directly on the computer and not through a hub.
+3. **Install the driver** for the USB chip on your board. Look for the text on the small chip near the USB port: [CP210x](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers) or [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html). Newer computers often have it already.
 
-```text
-Error while reading serial port DOMException: Buffer overrun
-```
+## Connecting never finishes
 
-## What to do?
+1. Close other programs and tabs that may use the board, such as the Arduino IDE or ESPHome.
+2. Unplug the board, plug it back in and reload the page.
+3. Hold down the `boot` button on the board while you select **Install**. Release it when the installation starts.
 
-Reconnect the cable to the ESP and try the installation process again, you could also try a different cable.
+Still no luck? Press `F12` in your browser and open the **Console** tab. An error such as `Buffer overrun` points to a bad connection. Try another cable first.

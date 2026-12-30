@@ -79,20 +79,19 @@ export default defineConfig({
       },
       sidebar: [
         { label: 'Start here', items: ['docs/introduction', 'docs/getting-started'] },
-        { label: 'Hardware', items: ['docs/hardware/parts', 'docs/hardware/wiring', 'docs/hardware/cases'] },
+        { label: 'Hardware', items: ['docs/hardware/parts', 'docs/hardware/wiring', 'docs/hardware/cases', 'docs/advanced/s0-port'] },
         {
-          label: 'Configuration',
+          label: 'Everyday use',
           items: [
             'docs/configuration/pulse-rate',
-            'docs/configuration/internal-filter',
-            'docs/configuration/pulse-diagnostics',
-            'docs/configuration/rename',
             'docs/configuration/energy-dashboard',
+            'docs/configuration/rename',
+            'docs/advanced/firmware-updates',
           ],
         },
         {
-          label: 'Advanced',
-          items: ['docs/advanced/firmware-changes', 'docs/advanced/firmware-updates', 'docs/advanced/s0-port'],
+          label: 'Fine-tuning',
+          items: ['docs/configuration/pulse-diagnostics', 'docs/configuration/internal-filter', 'docs/advanced/firmware-changes'],
         },
         { label: 'FAQ', collapsed: true, items: [{ autogenerate: { directory: 'faq' } }] },
       ],

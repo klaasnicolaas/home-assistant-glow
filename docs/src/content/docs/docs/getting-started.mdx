@@ -4,65 +4,68 @@ description: Everything from buying parts to your first reading, on one page.
 sidebar:
   order: 2
 ---
-import { Steps, Tabs, TabItem, LinkButton } from '@astrojs/starlight/components';
+import { LinkCard, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-This page covers the whole build. If you prefer one step at a time, with the wiring for your own board, use the [guided setup](/setup/).
+This page covers the whole build. Prefer one step at a time, with the wiring for your own board? Use the [guided setup](/setup/).
 
-## Gather the parts
+## Before you start
 
-You need an ESP board, an LM393 photodiode board, three jumper wires and, if you want one, an RGB status light. See the [parts list](/docs/hardware/parts/) for details and shops.
+- Find the light on your meter with **imp/kWh** next to it, and write down the number.
+- Get the [parts](/docs/hardware/parts/): an ESP board, an LM393 photodiode board, jumper wires and, if you like, a status light.
+- Have a computer with Chrome or Edge ready. The firmware cannot be installed from a phone or tablet.
+- Check that you have a 2.4 GHz Wi-Fi network. Glow cannot use 5 GHz.
 
-## Connect the parts
+## 1. Connect the parts
 
-Follow the [wiring diagram](/docs/hardware/wiring/) for your board. Check the labels on the board before you power it.
+Keep the USB cable unplugged and follow the [wiring diagram](/docs/hardware/wiring/) for your board. Go by the labels printed on the board.
 
-## Install the firmware
-
-:::note
-Use Chrome, Edge or another Chromium-based browser on a computer. Installing does not work from a phone or tablet.
-:::
+## 2. Install the firmware
 
 <Steps>
 1. Connect the board to your computer with a USB cable.
-2. Open the [installer](/install/), choose **Standard** or **Basic** and select **Connect**.
+2. Open the [installer](/install/). Choose **Standard** if you wired a status light, or **Basic** if you did not. Then select **Connect**.
 3. Pick the USB serial port from the list and select **Connect**.
-4. Select **Install Home Assistant Glow**, then **Install**. If it fails, hold down the `boot` button on the board and try again.
-5. Select **Next**, choose your 2.4 GHz Wi‑Fi network and enter the password.
+4. Select the install option, then **Install**. Everything on the board is replaced.
+5. Select **Next**, choose your Wi-Fi network and enter the password.
 </Steps>
 
-## Add Glow to Home Assistant
+:::tip[Stuck here?]
+Hold down the `boot` button on the board and try again. If that does not help, see [The installer cannot reach the board](/faq/spinning-connecting/).
+:::
+
+## 3. Add Glow to Home Assistant
 
 <Tabs>
 <TabItem label="From the installer">
-Select **Add to Home Assistant** once Wi‑Fi is set up, then **Open the link**. Home Assistant opens and asks to set up the device. Select **OK**.
+Select **Add to Home Assistant** once Wi-Fi is set up, then **Open the link**. Home Assistant asks to set up the device. Select **OK**.
 
 ![The My Home Assistant page that opens your own instance](~/assets/docs/my-link.png)
 </TabItem>
-<TabItem label="Auto-discovery">
-Open [Settings > Devices & services](https://my.home-assistant.io/redirect/integrations/). Glow appears as a discovered device on the same network. Select **Configure**, then **Submit**.
+<TabItem label="From Home Assistant">
+Open [Settings > Devices & services](https://my.home-assistant.io/redirect/integrations/). Glow appears as a discovered device if it is on the same network. Select **Configure**, then **Submit**.
 
 ![Glow as a discovered device](~/assets/docs/auto-discovery.png)
 </TabItem>
 </Tabs>
 
-:::note
-Home Assistant asks for an encryption key? The device was probably adopted in ESPHome Builder. See [Home Assistant asks for encryption key](/faq/encryption-key-required/).
-:::
+## 4. Set the pulse rate
 
-## Check that pulses arrive
+Open the Glow device page in Home Assistant and find **Pulse rate**. Enter the number next to **imp/kWh** on your meter. Does your meter say 1000? Then there is nothing to change.
 
-On the Glow device page, look at **Measurement status** under **Diagnostics**.
+## 5. Place the sensor
 
-- **Waiting for pulses**: Glow has not seen a flash since it started.
-- **Measuring**: Glow is counting.
-- **No recent pulses**: Glow has seen flashes before, but none for five minutes. That is normal when you use little power. If the light does flash, check the position of the sensor.
+Hold the black bulb of the sensor over the light on your meter. Then look at **Measurement status** on the device page:
 
-## Set the pulse rate
+| Status | What it means |
+| --- | --- |
+| Waiting for pulses | Glow has not seen a flash since it started. [Adjust the sensor](/docs/hardware/wiring/#place-the-sensor). |
+| Measuring | It works. Fix the sensor in place. |
+| No recent pulses | No flash for five minutes. That is normal when you use very little power. If the light does flash, check the position of the sensor. |
 
-Enter the number printed next to **imp/kWh** on your meter. Glow uses `1000` until you change it. You can edit **Pulse rate** on the device page in Home Assistant or in Glow's own web page, at its IP address.
+The first power reading appears after two flashes.
 
-![The pulse rate setting on Glow's own web page](~/assets/docs/pulse_rate-webserver.png)
+## You're done
 
-## Close it up
+Print a [case](/docs/hardware/cases/) if you want to tidy things up. Then put the readings to work:
 
-Print the [case](/docs/hardware/cases/), or mount Glow in your own way. Next, [add it to the Energy dashboard](/docs/configuration/energy-dashboard/).
+<LinkCard title="Add Glow to the Energy dashboard" href="/docs/configuration/energy-dashboard/" description="See your use per hour, day and month." />

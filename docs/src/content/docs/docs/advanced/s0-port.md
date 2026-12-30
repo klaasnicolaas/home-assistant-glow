@@ -1,72 +1,47 @@
 ---
 title: "Use an S0 port"
-description: "Learn how to connect and configure the Home Assistant Glow with an S0 pulse output instead of an optical sensor."
+description: "Connect Glow to the S0 pulse output of a meter without a flashing light."
 sidebar:
   order: 3
 ---
 
-The Home Assistant Glow is primarily designed to read the **optical pulse LED** on your electricity meter. However, some meters (particularly industrial or three-phase meters) do not have a visible pulse LED but instead provide an **S0 port** (defined in IEC 62053-31). This page explains how to connect the Glow to an S0 port and what to keep in mind.
+Some meters have no visible light, but two terminals marked **S0**. The meter briefly connects them for every pulse. Glow can count those pulses instead, without the photodiode sensor.
 
 :::caution
-S0 port support is not a primary use case of the Home Assistant Glow. The hardware and default settings are optimised for optical pulse detection. The steps below describe a community-supported approach that requires some manual configuration.
+Glow is designed for the light on a meter. Reading an S0 port works for some users, but it takes an extra resistor and a changed setting. If the terminals are behind a sealed or live part of your electrical cabinet, leave the connection to an electrician.
 :::
 
-## What is an S0 Port?
+## What you need
 
-An S0 port is an open-collector (or open-drain) pulse output. Each pulse represents a fixed amount of energy consumed, for example one pulse per Wh at 1000 imp/kWh. The port works by briefly pulling the signal line LOW for at least 30 ms, then releasing it.
+- An ESP32, ESP32-C3 or ESP8266 board
+- A resistor between 4.7 kΩ and 10 kΩ
+- Two wires to the S0 terminals
 
-Key S0 specifications (IEC 62053-31):
+With a long cable, choose 4.7 kΩ. It is less sensitive to interference.
 
-| Parameter | Minimum |
-|---|---|
-| Pulse ON time (LOW) | 30 ms |
-| Pulse OFF time (HIGH) | 30 ms |
+## Connect the wires
 
-## Wiring
-
-To connect an S0 port to the Glow, you need an external **pull-up resistor** between the pulse pin and 3.3 V, because the S0 output can only pull the line LOW and cannot drive it HIGH.
-
-Connect the wires as follows:
-
-| S0 Terminal | ESP32 | ESP32-C3 | ESP8266 |
-|---|---|---|---|
+| From | ESP32 | ESP32-C3 | ESP8266 |
+| --- | --- | --- | --- |
 | S0+ | GPIO26 | GPIO10 | GPIO13 |
 | S0- | GND | GND | GND |
+| Resistor | between GPIO26 and 3V3 | between GPIO10 and 3V3 | between GPIO13 and 3V3 |
 
-Add a **4.7 kΩ to 10 kΩ** pull-up resistor between the pulse input pin and 3.3 V. A lower resistance (e.g. 4.7 kΩ) provides better noise immunity on longer cable runs.
+The meter can only pull the signal down. The resistor pulls it back up after each pulse.
 
-:::note
-The ESP32, ESP32-C3, and ESP8266 all use 3.3 V logic levels. Never connect an S0 port that operates at 5 V or higher directly to a GPIO pin.
+:::danger
+Only connect an S0 output that has no voltage of its own. The pins on the board can handle 3.3 V. An output that supplies 5 V or more can destroy the board.
 :::
 
-## Adjusting the Internal Filter
+## Change two settings
 
-S0 connections can be susceptible to electrical noise, particularly with long cable runs or nearby switching equipment. With the default internal filter of **1000 µs** (1 ms), noise spikes between 1 ms and 30 ms can be counted as valid pulses, causing the total energy reading to drift higher than the actual meter over time.
+1. Set the [pulse rate](/docs/configuration/pulse-rate/) to the number of S0 pulses per kWh. It is on the meter or in its manual, and can differ from the number for the light.
+2. Set the [internal filter](/docs/configuration/internal-filter/) to `50000` µs. Glow then ignores a new pulse within 50 ms of the last one, which blocks much of the electrical noise.
 
-To reduce this effect, increase the internal filter. The internal filter defines the minimum time the signal must be active (LOW) before it is counted as a valid pulse. Per IEC 62053-31, the minimum S0 pulse ON time is 30 ms, so any filter value above that risks dropping valid pulses depending on your meter.
+You will not lose real pulses. The S0 standard (IEC 62053-31) asks for at least 30 ms on and 30 ms off, so real pulses are at least 60 ms apart.
 
-A value of **50000 µs** (50 ms) has been reported to produce accurate readings in practice, but this depends on your meter sending pulses longer than 50 ms. If you notice pulses being missed, lower the filter and check your meter's documentation for the actual pulse duration.
+## If something is wrong
 
-See the [Internal Filter](/docs/configuration/internal-filter/) page for instructions on how to change this value.
-
-## Troubleshooting
-
-**Total energy reads higher than the actual meter**
-
-This is the most common issue with S0 connections and is caused by electrical noise being counted as extra pulses. Increase the internal filter value. A value of 50000 µs (50 ms) has been reported to work well for S0 connections.
-
-**No pulses detected**
-
-- Check that the pull-up resistor is connected between the pulse pin and 3.3 V.
-- Verify the S0 polarity: S0+ to the pulse pin and S0- to GND.
-- Make sure the internal filter is not set higher than the minimum pulse ON time of your meter.
-
-**Power consumption reads incorrectly**
-
-Verify that the [pulse rate](/docs/configuration/pulse-rate/) matches the imp/kWh value printed on your meter.
-
-## Useful Resources
-
-- [Adjust the Internal Filter](/docs/configuration/internal-filter/)
-- [Adjust the Pulse Rate](/docs/configuration/pulse-rate/)
-- [ESPHome Pulse Meter documentation](https://esphome.io/components/sensor/pulse_meter.html)
+- **Glow counts too much.** The cable picks up noise. Use a shorter cable or a 4.7 kΩ resistor, and check the filter.
+- **Glow counts nothing.** Swap S0+ and S0- if they are reversed. Check that the resistor goes to 3V3 and not to GND.
+- **The power is wrong by a fixed factor.** Check the pulse rate.

@@ -1,18 +1,19 @@
 ---
-title: "Out of memory (error 4)"
-description: "What to do when you get an error 4 / out of memory error"
+title: "Out of memory while building"
+description: "ESPHome stops with error 4 when it builds your own firmware."
 sidebar:
-  order: 4
+  order: 10
 ---
 
-Linked issue: [#240][issue_240]
+Building firmware takes a lot of memory. On a small computer, such as a Raspberry Pi with little RAM, ESPHome can run out and stop with **error 4**.
 
-With this error there is a chance that the instance your ESPHome is running on may be out of memory (possibly on a Raspberry Pi with less RAM), you can solve this by limiting the number of processes at compiling time using [compile_process_limit][compile_process_limit].
+Let it do one thing at a time. Add this line under the `esphome:` heading that is already in [your configuration](/docs/advanced/firmware-changes/):
 
-```yaml title="home-assistant-glow/esp32.yaml"
+```yaml title="your_glow_config.yaml" {2}
 esphome:
   compile_process_limit: 1
 ```
 
-[issue_240]: https://github.com/klaasnicolaas/home-assistant-glow/issues/240
-[compile_process_limit]: https://esphome.io/components/esphome.html?highlight=compile_process_limit
+Building takes longer, but needs less memory.
+
+If you did not change anything in the firmware, you do not have to build it at all. [Install the ready-made version](/install/).

@@ -3,9 +3,9 @@ import { getCollection } from 'astro:content';
 const all = (await getCollection('docs')).filter((d) => d.id.startsWith('faq/'));
 const of = (ids: string[]) => ids.map((i) => all.find((d) => d.id === `faq/${i}`)!).filter(Boolean);
 const groups = [
-  ['Readings look wrong', of(['ghost-pulses', 'abrupt-consumption-with-solar', 'daily-energy-reset', 'reduce-sensor-data', 'wrong-soldered-diode'])],
-  ['Installing', of(['spinning-connecting', 'failed-download-manifest', 'encryption-key-required'])],
-  ['Your own firmware', of(['out-of-memory', 'how-to-set-ota-password'])],
+  ['Readings look wrong', of(['wrong-soldered-diode', 'ghost-pulses', 'abrupt-consumption-with-solar', 'daily-energy-reset'])],
+  ['Installing and connecting', of(['spinning-connecting', 'failed-download-manifest', 'change-wifi', 'encryption-key-required'])],
+  ['Your own firmware', of(['reduce-sensor-data', 'how-to-set-ota-password', 'out-of-memory'])],
 ] as const;
 ---
 

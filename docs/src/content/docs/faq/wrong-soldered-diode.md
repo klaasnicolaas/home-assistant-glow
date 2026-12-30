@@ -1,14 +1,38 @@
 ---
-title: "The sensor never responds (wrongly soldered diode)"
-description: "Know what a correct soldered diode looks like"
+title: "Glow does not see any pulses"
+description: "Measurement status stays on Waiting for pulses, although the meter flashes."
 sidebar:
   order: 1
 ---
 
-Linked issue: [#34](https://github.com/klaasnicolaas/home-assistant-glow/issues/34)
+Work through these checks from top to bottom. The easiest ones come first.
 
-A number of users have reported receiving the recommended diode board from various sources, only to find the diode has been soldered to the board the wrong way round. This can cause that your pulse LED is not measured regardless of the sensitivity you set for the diode.
+## 1. Look at the sensor board
 
-![Correct board](~/assets/docs/correct_board.png)
+The sensor board has two small lights. One shows that it has power. The other should go on and off with every flash of your meter.
 
-The large triangular part of the diode, should be soldered to the positive side of the board not the negative. If yours is orientated as above, you should desolder the photodiode invert it and resolder so the larger triangular part of the diode is connected to positive.
+- **No power light:** check **VCC** and **GND**.
+- **The second light never changes:** continue with step 2.
+- **The second light follows the meter, but Glow counts nothing:** go to step 4.
+
+## 2. Adjust the sensor
+
+Hold the bulb right over the light and keep daylight away. Then turn the small screw on the blue block slowly, until the second light just reacts to a flash.
+
+## 3. Check the bulb
+
+On some boards, the photodiode is soldered the wrong way round. It then does not react to your meter, wherever you set the screw. Compare yours with the left board:
+
+![Two sensor boards. The left one has the photodiode soldered correctly, the right one has it reversed](~/assets/docs/correct_board.png)
+
+Look inside the bulb. The larger, triangular part must be on the **positive** side of the board. If it is on the other side, unsolder the photodiode, turn it around and solder it back. Or order another sensor board.
+
+Also check that you have a **photodiode** board. A similar board with a light-dependent resistor (LDR) looks much the same.
+
+## 4. Check the signal wire
+
+The wire must go from **DO** to the [right pin for your board](/docs/hardware/wiring/#pins-for-your-board). **AO** stays empty. Follow the labels on the board, because pins can be in a different place on another model.
+
+## Read more
+
+[Issue #34](https://github.com/klaasnicolaas/home-assistant-glow/issues/34) has more experiences with reversed photodiodes.

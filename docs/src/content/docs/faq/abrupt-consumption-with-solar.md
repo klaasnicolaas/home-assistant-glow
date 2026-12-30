@@ -1,28 +1,22 @@
 ---
-title: "Jumps in the reading with solar panels"
-description: "Sudden increase in consumption after a period of zero readings"
+title: "Readings are wrong with solar panels"
+description: "Consumption seems high while the sun shines, or jumps after a period of zero."
 sidebar:
-  order: 7
+  order: 3
 ---
 
-Linked issue: [#274][issue_274]
+## Glow reports use while you send power back
 
-If you have a solar system, and the consumption remains zero for some time and then gets a value from the sensor, you may see an abrupt increase in the total daily energy sensor value that doesn't match the actual consumption.
+Many meters flash for every watt-hour that passes, in either direction. Glow only sees the flash. It cannot tell whether you take power from the grid or send it back, so it counts both as use.
 
-## What to do?
+To check yours, switch on a kettle while the sun shines. If **Power Consumption** goes down, your meter flashes for the power you send back.
 
-Try to use the `left` [calculation method][method] instead of the default (`right`). You can do this by editing your ESPHome device and add the following configuration at the bottom of your YAML file:
+There is no setting that solves this. If your meter has a [P1 port or another data connection](/docs/introduction/#will-it-work-with-my-meter), use that instead. It reports both directions separately.
 
-```yaml title="your_glow_config.yaml"
-sensor:
-  - id: !extend sensor_total_daily_energy
-    method: left
-```
+## Daily Energy jumps after a period of zero
 
-## Related topics
+This happened in version 5.0.0 and older. Those versions calculated **Daily Energy** from the power, and got it wrong after a long time without flashes. Newer versions count the flashes themselves. [Update Glow](/docs/advanced/firmware-updates/) to solve it.
 
-- [ESPHome total daily energy sensor][method]
-- [Customizing the Firmware](/docs/advanced/firmware-changes/)
+If you made [your own configuration](/docs/advanced/firmware-changes/) and added `method: left` to `sensor_total_daily_energy`, remove that line before you update. The option no longer exists, and ESPHome stops with an error.
 
-[method]: https://esphome.io/components/sensor/total_daily_energy.html
-[issue_274]: https://github.com/klaasnicolaas/home-assistant-glow/issues/274
+Days that are already recorded do not change.

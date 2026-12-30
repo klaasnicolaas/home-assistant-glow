@@ -1,29 +1,33 @@
 ---
 title: "Pulse rate"
-description: "Learn how to adjust the pulse rate of your Home Assistant Glow device to match your energy meter."
+description: "Tell Glow how many times your meter flashes for each kilowatt-hour."
 sidebar:
   order: 1
 ---
 
-The Glow uses a pulse meter to track energy usage, which requires setting the correct pulse rate to match your energy meter. This ensures accurate energy monitoring and tracking in Home Assistant.
+Glow counts flashes. The pulse rate tells it how much energy one flash stands for. Look for the number next to **imp/kWh** on your meter.
 
-In most cases, the correct pulse rate is set during the [getting started](/docs/getting-started/#set-the-pulse-rate) guide, but you can easily adjust it later if needed. If the pulse rate hasn't been changed yet, the Glow defaults to `1000` **imp/kWh**, which is commonly used in the Netherlands. However, you may need to modify this value based on your energy meter's specifications.
+| On your meter | One flash is |
+| --- | --- |
+| 500 imp/kWh | 2 Wh |
+| 1000 imp/kWh | 1 Wh |
+| 2000 imp/kWh | 0.5 Wh |
+| 10000 imp/kWh | 0.1 Wh |
 
-You can adjust the value in 2 ways:
+Glow uses `1000` until you change it.
 
-### Option 1: Via the web interface
+## In Home Assistant
 
-You open the web server by going to the IP address of your Home Assistant Glow, where you will find the line **Pulse rate** in the table, and you can then adjust it on the right.
+1. Open [Settings > Devices & services > ESPHome](https://my.home-assistant.io/redirect/integration/?domain=esphome) and select your Glow.
+2. Enter the number at **Pulse rate**.
 
+## On Glow's own web page
 
-![Adjusting the pulse rate via the web interface](~/assets/docs/pulse_rate-webserver.png)
+1. Open Glow's IP address in your browser. You can find it on the device page in Home Assistant, at **IP Address**.
+2. Enter the number at **Pulse rate**.
 
+## What changes
 
-### Option 2: In Home Assistant
+The new rate applies from the next flash. Energy that Glow has already counted stays as it is. If the total is now wrong, [set it to match your meter](/docs/configuration/energy-dashboard/#match-the-total-to-your-meter).
 
-1. Go to the device overview page of the Home Assistant Glow, via [**Settings** > **Devices & Services** > **ESPHome**](https://my.home-assistant.io/redirect/integration/?domain=esphome).
-2. Adjust the value for the entity **Pulse rate**.
-
-## Useful resources
-
-- [Glow Energy - FAQ page](/faq/)
+You can enter a rate from 10 to 10000, in steps of 10.

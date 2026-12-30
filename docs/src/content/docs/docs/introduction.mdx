@@ -5,6 +5,7 @@ sidebar:
   order: 1
 ---
 import { Image } from 'astro:assets';
+import { LinkCard } from '@astrojs/starlight/components';
 import photo from '~/assets/img/real-glow.jpg';
 
 Home Assistant Glow reads an electricity meter that has no data port. Many meters have a small light that blinks as you use energy. Glow places a light sensor over it, counts the flashes and passes the result to [Home Assistant](https://www.home-assistant.io) through [ESPHome](https://esphome.io).
@@ -17,11 +18,11 @@ You build it yourself from a microcontroller, a sensor board and a few wires. A 
 
 Look for a light on the front of the meter with a number and **imp/kWh** next to it, for example `1000 imp/kWh`. Write the number down. You need it when you [set the pulse rate](/docs/configuration/pulse-rate/).
 
-If your meter has S0 terminals instead of a light, read [Using an S0 port](/docs/advanced/s0-port/).
+Three things to know before you order parts:
 
-:::tip[Your meter has a P1 port?]
-Then you may not need Glow. A P1 reader gets its readings from the meter's own data port.
-:::
+- **No light, but S0 terminals?** Glow can [read those too](/docs/advanced/s0-port/).
+- **A P1 port?** Then you may not need Glow. A P1 reader gets its readings from the meter's own data port.
+- **Solar panels?** Many meters also flash while you send power back to the grid. Glow cannot tell the two apart. Read [what that means for your readings](/faq/abrupt-consumption-with-solar/).
 
 ## What you get in Home Assistant
 
@@ -35,3 +36,7 @@ Then you may not need Glow. A P1 reader gets its readings from the meter's own d
 ## Where it comes from
 
 Klaas Schoute started Glow in 2021 during an internship at [Nabu Casa](https://www.nabucasa.com), while working on energy management for Home Assistant. Home Assistant 2021.8 introduced the Energy dashboard, but not everyone has a smart meter with a P1 port to feed it.
+
+## Next step
+
+<LinkCard title="Build your Glow" href="/docs/getting-started/" description="From parts to your first reading." />

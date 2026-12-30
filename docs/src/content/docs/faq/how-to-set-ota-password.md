@@ -1,11 +1,11 @@
 ---
-title: "Set an OTA password"
-description: "How to set an OTA password for your ESPHome device"
+title: "Set a password for updates"
+description: "Prevent others on your network from installing firmware on your Glow."
 sidebar:
-  order: 8
+  order: 11
 ---
 
-Since [release v4.1.0](/blog/release-4.1.0/#esphome-ota-updates), the OTA component is in a separate (external) [package], so it is no longer in your config when you adopt the Home Assistant Glow in ESPHome Builder (app). Fortunately, the ESPHome platform has an ID under the OTA component so you can use [!extend]. This way, you can set the OTA password in your Glow configuration.
+By default, any device on your network can send new firmware to Glow. In [your own configuration](/docs/advanced/firmware-changes/) you can require a password:
 
 ```yaml title="your_glow_config.yaml"
 ota:
@@ -13,14 +13,13 @@ ota:
     password: "your_password"
 ```
 
-In the example above, replace `your_password` with the password you want to use for OTA updates. Of course, this way you can not only add a password, but also override all platform options with your own settings.
+This covers updates from ESPHome. Glow's own web page can also install firmware, and does not ask for this password. To protect it, [add a login to the web page](https://esphome.io/components/web_server/):
 
-## Related topics
+```yaml title="your_glow_config.yaml"
+web_server:
+  auth:
+    username: admin
+    password: "your_password"
+```
 
-- [ESPHome - OTA updates][esphome_ota]
-- [ESPHome - Extend][!extend]
-- [Customizing the Firmware](/docs/advanced/firmware-changes/)
-
-[esphome_ota]: https://esphome.io/components/ota.html
-[!extend]: https://esphome.io/components/packages.html#extend
-[package]: https://esphome.io/components/packages.html#remote-git-packages
+ESPHome lists [all update options](https://esphome.io/components/ota/).

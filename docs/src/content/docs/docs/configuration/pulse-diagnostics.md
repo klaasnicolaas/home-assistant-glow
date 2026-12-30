@@ -1,45 +1,61 @@
 ---
 title: "Pulse diagnostics"
-description: "Compare the flashes on your electricity meter with the pulses Glow counts and troubleshoot missing or extra pulses."
+description: "Check whether Glow counts every flash of your meter."
 sidebar:
-  order: 3
+  order: 1
 ---
 
-Start with **Pulses since boot**. Compare the change in this count with the flashes on your meter's energy LED. This lets you check sensor placement before changing the filter.
+Readings look too high or too low? Count the flashes yourself and compare. That tells you whether to look at the sensor or at a setting.
 
-## Enable diagnostics in Home Assistant
+## Turn on the counter
 
-All four diagnostic entities are disabled by default. You can enable just the ones you need.
+The counter is off by default.
 
-1. Open [Settings > Devices & services > ESPHome](https://my.home-assistant.io/redirect/integration/?domain=esphome) and select your Glow device.
-2. Select the link showing the number of disabled entities.
-3. Select **Pulses since boot** and open its settings in the top-right corner.
-4. Turn on **Enabled** and select **Update**.
-
-Glow checks for changes every five seconds. The readings cover pulses that passed the filter. They cannot tell you how many signals the filter rejected.
-
-| Entity | Reading | What to expect |
-| --- | --- | --- |
-| Pulses since boot | Pulse count, shown as text | Starts at zero after a restart. Adjusting **Total Energy** leaves the count unchanged. |
-| Pulses in last minute | Pulse count | Covers the last 60 one-second samples. After a quiet minute it falls to zero on the next update. |
-| Last pulse | UTC date and time | Shows when Glow processed the latest accepted pulse. It stays unknown until a pulse arrives after clock synchronization. |
-| Average pulse interval | Seconds per pulse | Uses the latest measurement. If ESPHome processes several pulses together, it averages their spacing. It needs two separate readings and becomes unknown after five minutes without pulses. |
+1. Open [Settings > Devices & services > ESPHome](https://my.home-assistant.io/redirect/integration/?domain=esphome) and select your Glow.
+2. Select the link with the number of disabled entities.
+3. Select **Pulses since boot**, then **Settings** in the top-right corner.
+4. Turn on **Enabled** and select **Update**. It can take a moment to appear.
 
 ## Compare the counts
 
-1. Note the value of **Pulses since boot** and start counting flashes on the meter LED marked **imp/kWh**.
-2. Watch for at least 10 flashes. Allow five seconds for the display to catch up and include any additional flashes you see during that time.
-3. Subtract the starting value from the new reading. For example, a change from 420 to 430 means Glow counted 10 pulses.
+1. Write down the value of **Pulses since boot**.
+2. Count at least 10 flashes on your meter.
+3. Wait five seconds, because the counter updates every five seconds. Keep counting if the meter flashes.
+4. Look at the counter again. The difference should match your count.
 
-If flashes arrive faster than the display updates, compare several longer periods before adjusting anything. A flash close to the start or end can fall outside the displayed count. Above 16,777,216 pulses, ESPHome's floating-point counter can also group consecutive pulses into one update.
+From 420 to 430, for example, is 10 pulses. One pulse more or less is fine, as a flash can fall just before or after your count.
 
-## Interpret the result
+:::tip
+Does the light flash too fast to count? Switch off something big, such as the oven or the car charger.
+:::
 
-- **The LED is quiet and the count stays the same.** At 1000 imp/kWh, a steady grid draw of 50 W produces one flash every 72 seconds. A full minute with zero pulses can be normal. Solar production can also pause import pulses.
-- **The LED flashes but Glow counts fewer pulses.** Center the sensor over the energy LED and check that it stays in place. If you recently increased the [Internal Filter](/docs/configuration/internal-filter/), try the previous setting and repeat the comparison.
-- **Glow counts more pulses than you see.** Shield the sensor from stray light and reflections from nearby LEDs. See [Unrealistic power spikes](/faq/ghost-pulses/) if the extra counts continue.
-- **The counts match but the energy reading looks wrong.** Check the [Pulse Rate](/docs/configuration/pulse-rate/) against the meter label. At 1000 imp/kWh, 10 pulses add 0.010 kWh.
+## What the result means
 
-## Report a problem
+| You see | Do this |
+| --- | --- |
+| The counts match, but the energy is wrong | Check the [pulse rate](/docs/configuration/pulse-rate/). |
+| Glow counts too few | Move the sensor right over the light and make sure it cannot shift. Did you raise the [internal filter](/docs/configuration/internal-filter/)? Go back to the old value. |
+| Glow counts too many | Keep daylight and other lights away from the sensor. If that is not enough, see [Impossible power spikes](/faq/ghost-pulses/). |
+| Glow counts nothing | See [Glow does not see any pulses](/faq/wrong-soldered-diode/). |
+| The light does not flash either | You may be using very little. At 1000 imp/kWh and 50 W, there is one flash every 72 seconds. |
 
-Include the board, firmware variant and version, meter model, imp/kWh, filter setting in µs, observation duration, number of visible flashes, and starting and ending counts. Mention any restart during the test.
+## Other counters
+
+You can turn these on in the same way.
+
+| Entity | What it shows |
+| --- | --- |
+| Pulses in last minute | Pulses in the past 60 seconds |
+| Last pulse | When Glow saw the latest pulse, in UTC |
+| Average pulse interval | Seconds between pulses. Unknown after five minutes without a pulse. |
+
+They only include pulses that passed the internal filter. **Pulses since boot** starts at zero after a restart.
+
+## Ask for help
+
+Still puzzled? Ask in the [discussions on GitHub](https://github.com/klaasnicolaas/home-assistant-glow/discussions) and include:
+
+- your board, and the firmware version
+- the brand and type of your meter, and its imp/kWh
+- the value of the internal filter
+- how many flashes you counted, and how many Glow counted

@@ -1,36 +1,26 @@
 ---
-title: "Too much sensor data"
-description: "How to reduce the amount of sensor data"
+title: "Glow sends too many readings"
+description: "Send an average now and then, instead of a reading for every flash."
 sidebar:
-  order: 2
+  order: 5
 ---
 
-Depending on the configured **pulse rate**, the type of house/apartment and the heating system in use, the sensors that are exposed to Home Assistant may produce a lot of data. For example, with the default **pulse rate** of `1000`, a power consumption of 3600 W means that the sensors produce 2 HA state changes per second (which means 7200 state changes per hour).
+Glow sends its readings with every flash. At 1000 imp/kWh and 3600 W, that is one flash per second and about 10,000 changes per hour in Home Assistant.
 
-If you don't need that kind of granularity, you can use [ESPHome sensor filters][filters] to reduce the rate of updates written to Home Assistant. This can be done by adding the following YAML code at the bottom of your Home Assistant Glow configuration file:
+You can slow that down in [your own configuration](/docs/advanced/firmware-changes/). This example sends the average power every 10 seconds and the energy once a minute, about 480 changes per hour. Glow still counts every flash.
 
 ```yaml title="your_glow_config.yaml"
 sensor:
   - id: !extend sensor_energy_pulse_meter
     filters:
-      # Update the sensor with an average every 10th second. See
       - throttle_average: 10s
-      - filter_out: NaN
+      - filter_out: nan
     total:
       filters:
-        # Update the sensor once per 0.1 kWh consumed, or every 5th minute, whichever happens sooner.
-        - delta: 0.01
-        - heartbeat: 300s
+        - heartbeat: 60s
+  - id: !extend sensor_total_daily_energy
+    filters:
+      - heartbeat: 60s
 ```
 
-After applying the filters, only 396 state changes will be produced per hour. You can read more about making YAML adjustments on the [customizing the firmware](/docs/advanced/firmware-changes/) page.
-
-## Related topics
-
-- [ESPHome sensor filters][filters]
-- [ESPHome pulse meter](https://esphome.io/components/sensor/pulse_meter.html)
-- [ESPHome total daily energy sensor](https://esphome.io/components/sensor/total_daily_energy.html)
-- [Customizing the Firmware](/docs/advanced/firmware-changes/)
-
-[filters]: https://esphome.io/components/sensor/index.html#sensor-filters
-[file]: https://github.com/klaasnicolaas/home-assistant-glow/blob/main/components/pulse_meter.yaml#L73
+ESPHome lists [all the filters you can use](https://esphome.io/components/sensor/#sensor-filters).
