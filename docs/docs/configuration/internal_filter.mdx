@@ -8,7 +8,9 @@ description: Learn how to adjust the internal filter of your Home Assistant Glow
 
 The Glow uses a pulse meter to track energy usage. In some situations, electrical noise or reflections near the meter's LED can cause false pulse detections, also known as **ghost pulses**. These show up as unrealistic power spikes (e.g. 1000 kW) in Home Assistant.
 
-The internal filter defines the minimum duration (in microseconds) a signal must be active before it is counted as a valid pulse. Increasing this value filters out short noise pulses, reducing ghost detections.
+In Glow's default EDGE mode, the filter sets the minimum time between accepted rising edges. At 1000 µs (1 ms), Glow ignores a rising edge that arrives less than 1 ms after the last accepted one.
+
+Use [Pulse diagnostics](/docs/configuration/pulse_diagnostics) to compare the count with your meter's flashes before changing this setting.
 
 The Glow defaults to `1000` **µs** (1 ms). If you are experiencing ghost detections, try increasing this value gradually.
 
