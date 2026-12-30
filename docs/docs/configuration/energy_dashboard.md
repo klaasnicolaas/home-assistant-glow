@@ -15,7 +15,23 @@ You can choose between the following entities to add to the Energy Dashboard:
 - **sensor.home_assistant_glow_daily_energy**
 - **sensor.home_assistant_glow_total_energy**
 
-It doesn't matter if the entity resets during the day for example due to an update/or hard reset after reboot. The long-term statistics in Home Assistant can handle that.
+Choose one of these sensors for a given meter. Adding both counts consumption twice.
+
+## How Daily Energy works
+
+Glow counts the pulses accepted by the meter input. At 1000 imp/kWh, 250 pulses add 0.250 kWh. After several hours without pulses, the next pulse adds just 0.001 kWh. If the sensor detects extra flashes or misses real ones, check its placement and the [internal filter](/docs/configuration/internal_filter).
+
+**Daily Energy** starts a new day at midnight in the device's configured time zone. **Total Energy** does not reset at midnight. Setting a new total with the reset button or API leaves today's consumption unchanged. Changing the pulse rate affects future increments of Daily Energy only. Check Total Energy separately after changing the pulse rate, as it converts the pulse count since the last reset using the current rate.
+
+### Restarts and time synchronization
+
+Glow waits for valid time from Home Assistant before publishing Daily Energy. It restores the saved reading if it belongs to the same local date. It assigns any pulses counted while the clock was unavailable to the first date it can establish. If that gap spans midnight, Glow cannot split those pulses between days.
+
+ESPHome normally writes changed preferences to flash every 60 seconds. A sudden power loss can lose recent pulses since the last save. The ESP8266 firmware enables flash restoration for device preferences, including the daily reading. Glow cannot measure while powered off.
+
+### Upgrading from power integration
+
+The Daily Energy entity keeps its name and unit. The old power-based estimate is not imported, so the first day shows only consumption measured after upgrading. Existing historical statistics are not recalculated. If your custom YAML overrides the old sensor's integration method or power source, remove those overrides before compiling.
 
 ## Step-by-step guide to add entities
 
