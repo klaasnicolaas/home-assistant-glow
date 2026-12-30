@@ -16,7 +16,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   <div class="setup" data-setup>
     <header class="top"><Wordmark /><div class="tools"><ThemeToggle /><a class="close" href="/" aria-label="Close the guided setup"><X size={20} stroke-width={1.75} aria-hidden="true" /></a></div></header>
 
-    <nav class="trace" aria-label="Setup steps">
+    <nav class="trace" aria-label="Setup steps" hidden>
       <ol>{steps.map(([id, t]) => <li><a href={`#${id}`} data-step={id}><i></i><span>{t}</span></a></li>)}</ol>
       <p data-count>Step 1 of 6</p>
     </nav>
@@ -24,9 +24,17 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     <Stage />
 
     <div class="work">
-      <p class="resume" data-resume hidden>Welcome back. Your answers are still here. <button type="button" class="link" data-restart>Start over</button></p>
+      <section data-panel="start" tabindex="-1">
+        <h1 class="display">Set up your Glow</h1>
+        <p class="lead">Start with the number beside the flashing light on your electricity meter.</p>
+        <div class="routes">
+          <button type="button" data-route="new"><b>Set up a new Glow</b><span>Choose parts, wire your board and install the firmware.</span></button>
+          <button type="button" data-route="existing"><b>Check my existing Glow</b><span>Check the pulse rate and sensor placement without installing anything.</span></button>
+        </div>
+        <p class="after" data-resume hidden><button type="button" class="link" data-continue>Resume setup</button></p>
+      </section>
 
-      <section data-panel="meter" tabindex="-1">
+      <section data-panel="meter" tabindex="-1" hidden>
         <h1 class="display">What do you see on your meter?</h1>
         <p class="lead">Walk to your electricity meter and look at the front.</p>
         <fieldset class="choices" data-meter>
@@ -39,7 +47,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
         <div aria-live="polite">
           <div class="result" data-for="led" hidden>
             <h2>That is the light Glow reads.</h2>
-            <p class="inline"><label for="imp">Number printed next to it</label> <span><input id="imp" type="number" inputmode="numeric" min="10" max="10000" step="10" value="1000" aria-describedby="imp-error" /> imp/kWh</span></p>
+            <p class="inline"><label for="imp">Number printed next to it</label> <span><input id="imp" type="number" inputmode="numeric" min="10" max="10000" step="10" required aria-describedby="imp-error" /> imp/kWh</span></p>
             <p class="err" id="imp-error" data-imp-error hidden>Enter a multiple of 10 between 10 and 10,000.</p>
             <details class="more"><summary>See how much power you use right now</summary><div class="taptry"><TapReader /></div></details>
           </div>
@@ -98,14 +106,24 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
       <section data-panel="pulses" tabindex="-1" hidden>
         <h1 class="display">Place the sensor</h1>
-        <p class="lead">Move the board to a charger near your meter. Hold the sensor right over the light. Then open the Glow device page.</p>
+        <p class="lead">Hold the sensor over the flashing light. Open your Glow in Home Assistant or visit its local web page.</p>
+        <div class="rate-check">
+          <h2>Check the pulse rate</h2>
+          <div data-rate-known hidden>
+            <p>Find <b>Pulse rate</b> on your Glow device page. If it differs from the meter label, check the label again before changing the setting. Changes apply from the next flash.</p>
+            <label><input type="checkbox" data-confirm-rate /><span>I checked that Glow shows <b data-rate-line></b>.</span></label>
+          </div>
+          <p data-rate-unknown>Read the number beside <b>imp/kWh</b> on your meter before checking the setting.</p>
+          <a class="link" href="#review-meter">Review the meter label</a>
+          <p data-later>You can leave this unchecked and come back later.</p>
+        </div>
         <fieldset class="choices" data-status><legend>What does Measurement status say?</legend>
           <label><input type="radio" name="status" value="measuring" /><span><b>Measuring</b></span></label>
           <label><input type="radio" name="status" value="waiting" /><span><b>Waiting for pulses</b></span></label>
           <label><input type="radio" name="status" value="quiet" /><span><b>No recent pulses</b></span></label>
         </fieldset>
         <div aria-live="polite">
-          <div class="result" data-status-for="measuring" hidden><h2>It works. Fix the sensor in place.</h2><p data-rate-line></p></div>
+          <div class="result" data-status-for="measuring" hidden><h2>Glow is receiving pulses.</h2><p>Before fixing the sensor in place, <a class="link" href="/docs/configuration/pulse-diagnostics/">compare the count with the flashes</a>.</p></div>
           <div class="result" data-status-for="waiting" hidden><h2>Glow has not seen a flash yet.</h2><p>Move the sensor a few millimetres at a time and wait for the meter to flash. Still nothing? <a class="link" href="/faq/wrong-soldered-diode/">Check the photodiode</a>.</p></div>
           <div class="result" data-status-for="quiet" hidden><h2>No flash for five minutes.</h2><p>That is normal when you use very little. Switch on a kettle. If the light flashes and this text stays, move the sensor.</p></div>
         </div>
@@ -114,19 +132,23 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
       <section data-panel="done" tabindex="-1" hidden>
         <h1 class="display" data-outcome>Setup summary</h1>
         <p class="lead" data-advice></p>
-        <a class="link" href="#pulses">Review sensor placement</a>
-        <dl class="summary"><div><dt>Meter</dt><dd class="num"><span data-rate-out>1000</span> imp/kWh</dd></div><div><dt>Board</dt><dd data-sum-board>ESP32</dd></div><div><dt>Firmware</dt><dd data-sum-firmware>Standard</dd></div></dl>
+        <a class="link" href="#pulses">Review pulse rate and sensor placement</a>
+        <dl class="summary">
+          <div><dt>Meter label</dt><dd class="num" data-rate-out></dd></div>
+          <div><dt>Pulse rate on Glow</dt><dd data-rate-status></dd></div>
+          <div data-parts-summary hidden><dt>Selected hardware</dt><dd><span data-sum-board></span> · <span data-sum-firmware></span></dd></div>
+        </dl>
         <h2>Good to do next</h2>
         <ul class="nextup">
           <li><a href="/docs/configuration/energy-dashboard/"><b>Add it to the Energy dashboard</b><span>See your use and costs per day</span></a></li>
           <li><a href="/docs/hardware/cases/"><b>Print the cases</b><span>They keep daylight out and the sensor in place</span></a></li>
           <li><a href="/docs/configuration/pulse-diagnostics/"><b>Check the count</b><span>Compare Glow with your meter</span></a></li>
         </ul>
-        <button type="button" class="link again" data-restart>Set up another Glow</button>
+        <button type="button" class="link again" data-restart>Start over</button>
       </section>
     </div>
 
-    <div class="move"><div><button type="button" class="btn btn-quiet" data-back>Back</button><button type="button" class="btn btn-primary" data-next>Continue</button><p data-hint role="status"></p></div></div>
+    <div class="move" hidden><div><button type="button" class="btn btn-quiet" data-back>Back</button><button type="button" class="btn btn-primary" data-next>Continue</button><p data-hint role="status"></p></div></div>
   </div>
 </Site>
 
@@ -141,7 +163,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   /* Progress, drawn like the trace on the home page: one mark per step on a wire */
   .trace { padding-top: 0.5rem; }
-  .trace ol { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; max-width: 33rem; border-bottom: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 1.75rem / 100% 1px no-repeat; }
+  .trace ol { display: grid; grid-auto-flow: column; justify-content: space-between; max-width: 33rem; border-bottom: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 1.75rem / 100% 1px no-repeat; }
   .trace a { display: grid; justify-items: start; color: var(--ink-3); font-size: 0.875rem; text-decoration: none; }
   .trace i { align-self: end; width: 2px; height: 0.625rem; margin-top: 1.125rem; border-radius: 1px; background: var(--line-strong); transform-origin: bottom; transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), margin 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.35s; }
   .trace span { padding-top: 0.375rem; } .trace a:hover { color: var(--ink); }
@@ -155,7 +177,19 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   h1 { font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.625rem); line-height: 1.12; letter-spacing: -0.035em; }
   .lead { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; } b { font-weight: 650; color: var(--ink); }
   h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
-  .resume { margin-bottom: 1.25rem; color: var(--ink-2); font-size: 0.9375rem; } button.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .setup [hidden] { display: none !important; }
+  .routes { display: grid; gap: 0.75rem; margin-top: 2rem; }
+  .routes button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; transition: border-color 0.16s; }
+  .routes button:is(:hover, :focus-visible) { border-color: var(--blue); }
+  .routes button::after { content: '→'; grid-area: 1 / 2 / 3; align-self: center; color: var(--blue); font-size: 1.25rem; }
+  .routes span, .rate-check p { font-size: 0.9375rem; color: var(--ink-2); }
+  .rate-check { margin-top: 1.5rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+  .rate-check p { margin: 0.375rem 0 0.75rem; }
+  .rate-check [data-rate-line] { white-space: nowrap; }
+  .rate-check [data-later] { margin-bottom: 0; }
+  .rate-check label { display: flex; gap: 0.625rem; margin-bottom: 0.75rem; cursor: pointer; }
+  .rate-check label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  button.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .after { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--ink-2); }
 
   .choices { display: grid; gap: 0.5rem; margin-top: 1.75rem; border: 0; padding: 0; } .choices legend:not(.sr-only) { font-weight: 650; margin-bottom: 0.75rem; } .two { grid-template-columns: 1fr 1fr; }
@@ -186,7 +220,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .tasks p { margin-top: 0.25rem; color: var(--ink-2); } .tasks .btn, .tasks :global(.installer) { margin-top: 1rem; } .tasks :global(.installer .btn) { margin-top: 0; }
   .hand { display: grid; gap: 0.5rem; justify-items: start; } .hand .btn { margin-top: 0.75rem; } .hand span { font-size: 0.9375rem; } .hand[hidden] { display: none; }
 
-  .summary { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin: 1.75rem 0 2rem; padding: 1.125rem 0; border-block: 1px solid var(--line-strong); } .summary dt { font-size: 0.875rem; color: var(--ink-2); } .summary dd { font-weight: 650; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; padding: 1.125rem 0; border-block: 1px solid var(--line-strong); } .summary dt { font-size: 0.875rem; color: var(--ink-2); } .summary dd { font-weight: 650; }
   .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
 
   .move { position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; max-width: 33rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
@@ -210,62 +244,100 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   import { onPulse } from '~/scripts/pulse';
   import { showOnLcd } from '~/scripts/lcd';
 
-  type State = { meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
-  const KEY = 'glow-setup';
-  const fresh = (): State => ({ meter: '', imp: 1000, board: 'esp32', led: 'on', status: '', done: [], wires: [] });
+  type State = { existing: boolean; checked: boolean; step: string; meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
+  // Earlier sessions recorded default choices as answers. Only restore explicit selections.
+  const KEY = 'glow-setup-v2';
+  const fresh = (): State => ({ existing: false, checked: false, step: '', meter: '', imp: 0, board: 'esp32', led: 'on', status: '', done: [], wires: [] });
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
   const validRate = (n: number) => Number.isInteger(n) && n >= 10 && n <= 10000 && n % 10 === 0;
+  const panels = $$('[data-panel]');
+  const allSteps = panels.map((panel) => panel.dataset.panel!);
+  const checkSteps = ['start', 'meter', 'pulses', 'done'];
+  const steps = () => state.existing ? checkSteps : allSteps;
+  const validBoard = (id: string) => boards.some((b) => b.id === id);
+  const choices = (name: string, value: string) => $$<HTMLInputElement>(`[name=${name}]`).some((input) => input.value === value);
   let state = fresh();
-  try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch {}
-  if (!validRate(state.imp)) state.imp = 0;
-  // Answers brought along from another device, see [data-copy]
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (saved && validBoard(saved.board) && choices('led', saved.led) && Array.isArray(saved.done) && Array.isArray(saved.wires)) {
+      state = { ...fresh(), ...saved };
+      if (!choices('meter', state.meter)) state.meter = '';
+      if (!choices('status', state.status)) state.status = '';
+      if (state.meter !== 'led' || !validRate(state.imp)) state.imp = 0;
+      state.checked = !!state.imp && saved.checked === true;
+    }
+  } catch {}
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if (!state.existing && state.done.includes('board')) localStorage.setItem('glow-board', state.board);
+    } catch {}
+  };
+
+  // A handoff carries the label and parts, never a device confirmation.
   const from = new URLSearchParams(location.search);
   if (from.has('board')) {
-    const ok = (k: string, list: string[]) => (list.includes(from.get(k) ?? '') ? from.get(k)! : undefined);
-    const rate = Number(from.get('imp'));
-    state = { ...fresh(), meter: ok('meter', ['led', 's0', 'disc', 'unsure']) ?? '', board: ok('board', boards.map((b) => b.id)) ?? 'esp32', led: ok('led', ['on', 'off']) ?? 'on', imp: validRate(rate) ? rate : 0, done: ['meter', 'board', 'wiring'] };
+    const board = from.get('board')!, led = from.get('led') ?? '';
+    const rate = Number(from.get('label'));
+    state = fresh();
+    if (choices('led', led)) state.led = led;
+    if (validBoard(board) && choices('led', led)) {
+      state.board = board;
+      state.done = ['board', 'wiring'];
+    }
+    if (validRate(rate)) {
+      state.meter = 'led';
+      state.imp = rate;
+      state.done.push('meter');
+    }
     history.replaceState(null, '', location.pathname + location.hash);
   }
-  if (!state.imp) {
-    state.done = [];
-    state.status = '';
-    history.replaceState(null, '', '#meter');
-  }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem('glow-board', state.board); } catch {} };
 
   const root = $('[data-setup]'), stage = $('[data-stage]'), hint = $('[data-hint]');
   const next = $<HTMLButtonElement>('[data-next]'), back = $<HTMLButtonElement>('[data-back]');
-  const ids = $$('[data-panel]').map((p) => p.dataset.panel!);
-  const total = ids.length - 1; // the last panel is the finish, not a step
-  const moved: Record<string, string> = { wifi: 'firmware', rate: 'pulses', help: 'pulses' }; // links from before
-  const current = () => { const h = location.hash.slice(1); return Math.max(0, ids.indexOf(moved[h] ?? h)); };
+  const moved: Record<string, string> = { 'review-meter': 'meter', wifi: 'firmware', rate: 'pulses', help: 'pulses' };
+  const current = () => {
+    const hash = location.hash.slice(1);
+    const id = Object.hasOwn(moved, hash) ? moved[hash]! : hash;
+    return allSteps.includes(id) ? id : 'start';
+  };
+  const reviewing = () => location.hash === '#review-meter';
   let shown = -1;
 
   function render(focus = false) {
-    if (!state.imp && current() !== 0) history.replaceState(null, '', '#meter');
-    const i = current(), id = ids[i]!;
+    const id = current();
+    if (!checkSteps.includes(id)) state.existing = false;
+    const ids = steps(), i = ids.indexOf(id);
+    const scene = id === 'start' ? 'meter' : id;
     if (shown >= 0 && i !== shown) root.dataset.dir = i < shown ? 'back' : 'on';
     shown = i;
-    $$('[data-panel]').forEach((p, n) => (p.hidden = n !== i));
-    $$('[data-scene]').forEach((s) => (s.hidden = s.dataset.scene !== id));
-    stage.dataset.now = id;
-    $$('[data-step]').forEach((a, n) => { n === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.toggleAttribute('data-done', state.done.includes(a.dataset.step!)); });
-    $('[data-count]').textContent = i === total ? 'Summary' : `Step ${i + 1} of ${total}`;
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+    $$('[data-scene]').forEach((s) => (s.hidden = s.dataset.scene !== scene));
+    stage.dataset.now = scene;
+    $$('[data-step]').forEach((a) => {
+      const step = a.dataset.step!;
+      a.parentElement!.hidden = !ids.includes(step);
+      step === id ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current');
+      a.toggleAttribute('data-done', state.done.includes(step));
+    });
+    $('.trace').hidden = $('.move').hidden = id === 'start';
+    $('[data-count]').textContent = id === 'done' ? 'Summary' : `Step ${i} of ${ids.length - 2}`;
+    $('[data-resume]').hidden = state.step !== 'review-meter' && ids.indexOf(state.step) < 1;
+    if (id !== 'start') state.step = reviewing() ? 'review-meter' : id;
     hint.textContent = '';
-    back.hidden = i === 0;
-    buttons();
+    sync();
     // Have the next picture ready, in the theme that is showing
     const dark = document.documentElement.dataset.theme === 'dark';
     setTimeout(() => $$<HTMLImageElement>(`[data-scene="${ids[i + 1]}"] img:not(.only-${dark ? 'light' : 'dark'})`).forEach((m) => (m.loading = 'eager')), 600);
-    if (focus) { $('[data-resume]').hidden = true; $(`[data-panel="${id}"]`).focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }
+    if (focus) { $(`[data-panel="${id}"]`).focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }
   }
 
   function buttons() {
-    const id = ids[current()];
+    const id = current();
     const detour = (id === 'meter' && ['s0', 'disc'].includes(state.meter)) || (id === 'pulses' && state.status !== 'measuring');
-    next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? 'Finish' : 'Continue';
+    next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? 'Finish' : reviewing() ? 'Return to check' : 'Continue';
     next.className = `btn ${detour ? 'btn-quiet' : 'btn-primary'}`;
   }
 
@@ -279,13 +351,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   function sync() {
     const b = boards.find((x) => x.id === state.board)!;
     const led = state.led === 'on';
+    const hasParts = !state.existing && state.done.includes('board');
     // Answers
     for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => (r.checked = r.value === state[k]));
     $$('[data-for]').forEach((r) => (r.hidden = r.dataset.for !== state.meter));
     $$('[data-status-for]').forEach((r) => (r.hidden = r.dataset.statusFor !== state.status));
     // Meter and parts
     const meter = $('[data-scene=meter]');
-    meter.dataset.answer = state.meter; $('[data-disc]').hidden = state.meter !== 'disc';
+    meter.dataset.answer = current() === 'start' ? '' : state.meter;
+    $('[data-disc]').hidden = meter.dataset.answer !== 'disc';
     $('[data-need-board]').textContent = `${b.name} board`;
     $('[data-look]').hidden = b.id === 'esp32';
     $('[data-need-wires]').textContent = led ? '7' : '3';
@@ -308,18 +382,27 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     // Firmware
     const kind = $<HTMLInputElement>(`[name=variant][value=${led ? 'standard' : 'basic'}]`);
     if (!kind.checked) { kind.checked = true; kind.dispatchEvent(new Event('change', { bubbles: true })); }
-    $('[data-which]').textContent = led ? 'You get the Standard version, because you added a status light.' : 'You get the Basic version, because you skipped the status light.';
+    $('[data-which]').textContent = hasParts
+      ? led ? 'Standard includes the RGB status light.' : 'Basic uses the sensor on its own.'
+      : `${led ? 'Standard' : 'Basic'} is selected. Check the Parts step to choose your board and status light.`;
     // Placing
     const place = $('[data-scene=pulses]');
     place.dataset.state = state.status || 'waiting';
     $('[data-mock-status]').textContent = { measuring: 'Measuring', quiet: 'No recent pulses' }[state.status] ?? 'Waiting for pulses';
-    $$('[data-device-name]').forEach((el) => (el.textContent = led ? 'Home Assistant Glow' : 'Glow Basic'));
-    $('[data-rate-line]').textContent = state.imp === 1000 ? 'Your meter gives 1000 flashes per kWh, and that is what Glow expects. Nothing to change.' : `One more thing: on the same page, change Pulse rate from 1000 to ${state.imp}. Otherwise the numbers are wrong.`;
+    $$('[data-device-name]').forEach((el) => (el.textContent = !hasParts ? 'Glow' : led ? 'Home Assistant Glow' : 'Glow Basic'));
+    const rate = state.imp ? `${state.imp} imp/kWh` : 'Unknown';
+    $('[data-rate-known]').hidden = !state.imp;
+    $('[data-rate-unknown]').hidden = !!state.imp;
+    $('[data-rate-line]').textContent = rate;
+    $('[data-later]').hidden = !state.imp || state.checked;
+    confirmRate.checked = state.checked;
     // Finish
     const [title, advice] = Object.hasOwn(outcomes, state.status) ? outcomes[state.status] : outcomes.unknown;
     $('[data-outcome]').textContent = title;
     $('[data-advice]').textContent = advice;
-    $('[data-rate-out]').textContent = state.imp ? String(state.imp) : 'Unknown';
+    $('[data-rate-out]').textContent = rate;
+    $('[data-rate-status]').textContent = state.checked ? 'Checked by you' : 'Not checked';
+    $('[data-parts-summary]').hidden = !hasParts;
     $('[data-sum-board]').textContent = b.name;
     $('[data-sum-firmware]').textContent = led ? 'Standard' : 'Basic';
     $('[data-scene=done]').dataset.led = state.led;
@@ -332,16 +415,22 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   const lcd = $<SVGElement>('[data-lcd]');
   onPulse((p) => showOnLcd(lcd, p.total));
 
+  const confirmRate = $<HTMLInputElement>('[data-confirm-rate]');
+  confirmRate.addEventListener('change', () => { state.checked = !!state.imp && confirmRate.checked; sync(); });
+
   for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => r.addEventListener('change', () => {
     if (k !== 'status') {
       state.status = '';
-      state.done = state.done.filter((id) => ids.indexOf(id) < current());
+      state.checked = false;
+      state.done = state.done.filter((id) => reviewing()
+        ? id !== 'meter' && id !== 'pulses'
+        : allSteps.indexOf(id) < allSteps.indexOf(current()));
     }
     state[k] = r.value; hint.textContent = '';
     if (k === 'board') state.wires = [];
-    if (k === 'meter' && state.meter !== 'led' && !state.imp) {
-      imp.value = '1000';
-      state.imp = 1000;
+    if (k === 'meter') {
+      imp.value = '';
+      state.imp = 0;
       imp.setAttribute('aria-invalid', 'false');
       $('[data-imp-error]').hidden = true;
     }
@@ -354,12 +443,10 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     imp.setAttribute('aria-invalid', String(!ok));
     $('[data-imp-error]').hidden = ok;
     state.imp = ok ? imp.valueAsNumber : 0;
-    if (ok) sync();
-    else {
-      $('[data-for=led] details')?.removeAttribute('open');
-      save();
-    }
-    $<HTMLDetailsElement>('[data-for=led] details').hidden = !ok;
+    state.checked = false;
+    state.done = state.done.filter((id) => id !== 'meter' && id !== 'pulses');
+    if (!ok) $('[data-for=led] details')?.removeAttribute('open');
+    sync();
   });
   $$('[data-wire-row]').forEach((r) => {
     const id = r.dataset.wireRow!, input = r.querySelector('input')!;
@@ -375,34 +462,48 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   new MutationObserver(handoff).observe(support, { childList: true }); handoff();
   $('[data-copy]').addEventListener('click', async () => {
     const u = new URL(location.pathname, location.origin);
-    u.search = String(new URLSearchParams({ meter: state.meter, imp: String(state.imp), board: state.board, led: state.led })); u.hash = 'firmware';
+    u.searchParams.set('board', state.done.includes('board') ? state.board : '');
+    u.searchParams.set('led', state.led);
+    // Older links always included imp=1000, even when nobody read the label.
+    if (state.imp) u.searchParams.set('label', String(state.imp));
+    u.hash = 'firmware';
     try { await navigator.clipboard.writeText(String(u)); $('[data-copied]').textContent = 'Copied. Open it in Chrome or Edge on your computer.'; }
     catch { $('[data-copied]').textContent = String(u); }
   });
 
   next.addEventListener('click', () => {
-    const i = current(), id = ids[i]!;
+    const ids = steps(), id = current(), i = ids.indexOf(id);
     if (id === 'done') { location.href = '/'; return; }
     if (id === 'meter' && !state.meter) { hint.textContent = 'Choose what you see on your meter first.'; $('[name=meter]').focus(); return; }
-    if (id === 'meter' && imp.getAttribute('aria-invalid') === 'true' && state.meter === 'led') { hint.textContent = 'Check the number next to the light.'; imp.focus(); return; }
+    if (id === 'meter' && state.meter === 'led' && !state.imp) {
+      imp.setAttribute('aria-invalid', 'true');
+      $('[data-imp-error]').hidden = false;
+      imp.focus();
+      return;
+    }
     if (!state.done.includes(id)) state.done.push(id);
     save();
-    location.hash = ids[i + 1]!;
+    location.hash = reviewing() ? 'pulses' : ids[i + 1]!;
   });
-  back.addEventListener('click', () => (location.hash = ids[current() - 1]!));
-  $$('[data-restart]').forEach((b) => b.addEventListener('click', () => { state = fresh(); imp.value = '1000'; imp.setAttribute('aria-invalid', 'false'); $('[data-imp-error]').hidden = true; sync(); if (location.hash.slice(1) === 'meter' || !location.hash) render(true); else location.hash = 'meter'; }));
+  back.addEventListener('click', () => {
+    const ids = steps();
+    location.hash = reviewing() ? 'pulses' : ids[ids.indexOf(current()) - 1]!;
+  });
+  function reset(existing: boolean) {
+    state = { ...fresh(), existing };
+    imp.value = '';
+    imp.removeAttribute('aria-invalid');
+    $('[data-imp-error]').hidden = true;
+    $('[data-for=led] details').removeAttribute('open');
+    sync();
+  }
+  $$('[data-route]').forEach((button) => button.addEventListener('click', () => {
+    reset(button.dataset.route === 'existing');
+    location.hash = 'meter';
+  }));
+  $('[data-continue]').addEventListener('click', () => { location.hash = state.step; });
+  $('[data-restart]').addEventListener('click', () => { reset(false); location.hash = 'start'; });
   addEventListener('hashchange', () => render(true));
-
   imp.value = state.imp ? String(state.imp) : '';
-  if (!state.imp) {
-    imp.setAttribute('aria-invalid', 'true');
-    $('[data-imp-error]').hidden = false;
-  }
-  sync();
-  if (!location.hash && state.done.length) {
-    const open = ids.find((x) => !state.done.includes(x)) ?? 'done';
-    history.replaceState(null, '', `#${open}`);
-    $('[data-resume]').hidden = open === 'done';
-  }
   render();
 </script>
