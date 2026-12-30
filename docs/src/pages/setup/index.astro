@@ -107,16 +107,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
       <section data-panel="pulses" tabindex="-1" hidden>
         <h1 class="display">Place the sensor</h1>
-        <p class="lead">Hold the sensor over the flashing light. Open your Glow in Home Assistant or visit its local web page.</p>
+        <p class="lead">Centre the sensor over the light marked <b>imp/kWh</b>. Open Glow in Home Assistant or on its local web page.</p>
         <div class="rate-check">
           <h2>Check the pulse rate</h2>
           <div data-rate-known hidden>
-            <p>Find <b>Pulse rate</b> on your Glow device page. If it differs from the meter label, check the label again before changing the setting. Changes apply from the next flash.</p>
-            <label><input type="checkbox" data-confirm-rate /><span>I checked that Glow shows <b data-rate-line></b>.</span></label>
+            <p>If <b>Pulse rate</b> differs, double-check the meter label before changing it. The new rate applies from the next flash.</p>
+            <label><input type="checkbox" data-confirm-rate /><span>Pulse rate on Glow matches <b data-rate-line></b>.</span></label>
           </div>
           <p data-rate-unknown>Read the number beside <b>imp/kWh</b> on your meter before checking the setting.</p>
           <a class="link" href="#review-meter">Review the meter label</a>
-          <p data-later>You can leave this unchecked and come back later.</p>
         </div>
         <fieldset class="choices" data-status><legend>What does Measurement status say?</legend>
           <label><input type="radio" name="status" value="measuring" /><span><b>Measuring</b></span></label>
@@ -124,11 +123,14 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           <label><input type="radio" name="status" value="quiet" /><span><b>No recent pulses</b></span></label>
         </fieldset>
         <div aria-live="polite">
-          <div class="result" data-status-for="measuring" hidden><h2>Glow is receiving pulses.</h2><p>Compare the counts below before fixing the sensor in place.</p></div>
+          <div class="result" data-status-for="measuring" hidden><h2>Glow is receiving pulses.</h2><p>You can finish now. If the readings look wrong, compare the counts below.</p></div>
           <div class="result" data-status-for="waiting" hidden><h2>Glow has not seen a flash yet.</h2><p>Move the sensor a few millimetres at a time and wait for the meter to flash. Still nothing? <a class="link" href="/faq/wrong-soldered-diode/">Check the photodiode</a>.</p></div>
           <div class="result" data-status-for="quiet" hidden><h2>No flash for five minutes.</h2><p>That is normal when you use very little. Switch on a kettle. If the light flashes and this text stays, move the sensor.</p></div>
         </div>
-        <PulseCheck />
+        <details class="more" data-exact>
+          <summary>Compare flash and pulse counts (optional)</summary>
+          <PulseCheck />
+        </details>
       </section>
 
       <section data-panel="done" tabindex="-1" hidden>
@@ -192,7 +194,6 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .rate-check { margin-top: 1.5rem; padding-block: 1rem; border-block: 1px solid var(--line); }
   .rate-check p { margin: 0.375rem 0 0.75rem; }
   .rate-check [data-rate-line] { white-space: nowrap; }
-  .rate-check [data-later] { margin-bottom: 0; }
   .rate-check label { display: flex; gap: 0.625rem; margin-bottom: 0.75rem; cursor: pointer; }
   .rate-check label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
   button.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
@@ -359,6 +360,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   function render(focus = false) {
     const id = current();
     if (id !== 'pulses') check.reset();
+    else exact.open = !!state.comparison && state.comparison.kind !== 'skipped';
     if (!checkSteps.includes(id)) state.existing = false;
     const ids = steps(), i = ids.indexOf(id);
     const scene = id === 'start' ? 'meter' : id;
@@ -388,11 +390,12 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   function buttons() {
     const id = current();
     const detour = id === 'meter' && ['s0', 'disc'].includes(state.meter);
-    const finish = state.comparison ? 'View summary' : 'Skip check';
+    const finish = state.comparison || state.status ? 'View summary' : 'Try later';
     next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? finish : reviewing() ? 'Return to check' : 'Continue';
     next.className = `btn ${detour ? 'btn-quiet' : 'btn-primary'}`;
   }
 
+  const exact = $<HTMLDetailsElement>('[data-exact]');
   const check = pulseCheck($('[data-comparison]'), (value) => {
     state.comparison = value;
     sync();
@@ -449,12 +452,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     $('[data-rate-known]').hidden = !state.imp;
     $('[data-rate-unknown]').hidden = !!state.imp;
     $('[data-rate-line]').textContent = rate;
-    $('[data-later]').hidden = !state.imp || state.checked;
     confirmRate.checked = state.checked;
     // Finish
     check.show(state.comparison);
     const result = state.comparison ?? { kind: 'skipped' };
-    const [title, advice] = messages[result.kind];
+    const [title, advice] = result.kind === 'skipped' && state.status === 'measuring'
+      ? ['Glow is receiving pulses', 'You reported Measuring. The exact number of pulses per flash has not been checked.']
+      : result.kind === 'skipped' && state.status
+        ? ['Waiting for flashes', 'The pulse comparison was skipped. Check the sensor position when the meter flashes again.']
+        : messages[result.kind];
     $('[data-counts]').textContent = tally(result);
     const energy = $('[data-energy]');
     const counted = 'pulses' in result;
@@ -487,9 +493,9 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   confirmRate.addEventListener('change', () => { state.checked = !!state.imp && confirmRate.checked; sync(); });
 
   for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => r.addEventListener('change', () => {
-    check.reset();
-    delete state.comparison;
     if (k !== 'status') {
+      check.reset();
+      delete state.comparison;
       state.status = '';
       state.checked = false;
       state.done = state.done.filter((id) => reviewing()
