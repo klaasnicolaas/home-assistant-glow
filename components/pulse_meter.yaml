@@ -86,13 +86,6 @@ globals:
   - id: pulse_active
     type: bool
     initial_value: 'false'
-  # Inputs for signal quality (#1096) and calibration (#1083).
-  - id: signal_unstable
-    type: bool
-    initial_value: 'false'
-  - id: calibration_active
-    type: bool
-    initial_value: 'false'
 
 interval:
   # Roll over even if the meter is quiet, and pick up the first valid clock.
@@ -189,10 +182,7 @@ sensor:
     # ESPHome publishes zero once when the configured timeout expires.
     on_raw_value:
       - lambda: |-
-          if (x == 0) {
-            id(pulse_active) = false;
-            id(signal_unstable) = false;
-          }
+          if (x == 0) id(pulse_active) = false;
     filters:
       # multiply value = (60 / imp value) * 1000
       # - multiply: 60
@@ -252,13 +242,11 @@ text_sensor:
     entity_category: diagnostic
     update_interval: 1s
     lambda: |-
-      const char *status = "Initializing";
-      if (id(calibration_active)) {
-        status = "Calibrating";
-      } else if (id(pulse_active)) {
-        status = id(signal_unstable) ? "Unstable" : "Measuring";
-      } else if (id(sensor_energy_pulse_meter).get_raw_state() == 0) {
-        status = "Idle";
+      const char *status = "Waiting for pulses";
+      if (id(pulse_active)) {
+        status = "Measuring";
+      } else if (id(accepted_pulses) > 0) {
+        status = "No recent pulses";
       }
       if (id(measurement_status).state == status) return {};
       return std::string(status);
