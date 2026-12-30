@@ -21,13 +21,19 @@ Choose one of these sensors for a given meter. Adding both counts consumption tw
 
 Glow counts the pulses accepted by the meter input. At 1000 imp/kWh, 250 pulses add 0.250 kWh. After several hours without pulses, the next pulse adds just 0.001 kWh. If the sensor detects extra flashes or misses real ones, check its placement and the [internal filter](/docs/configuration/internal_filter).
 
-**Daily Energy** starts a new day at midnight in the device's configured time zone. **Total Energy** does not reset at midnight. Setting a new total with the reset button or API leaves today's consumption unchanged. Changing the pulse rate affects future increments of Daily Energy only. Check Total Energy separately after changing the pulse rate, as it converts the pulse count since the last reset using the current rate.
+**Daily Energy** starts a new day at midnight in the device's configured time zone. **Total Energy** does not reset at midnight. Setting a new total with the reset button or API leaves today's consumption unchanged. Changing the pulse rate affects only future pulses for both sensors.
+
+### Restoring Total Energy
+
+Glow restores the last saved **Total Energy** reading in kWh on startup, even before Home Assistant provides the time. The first pulse adds to that reading. A manual adjustment, including a reset to zero, replaces the saved reading on the next save.
+
+If no valid reading is available, including on the first upgrade from firmware without this feature, Total Energy starts at zero. To align it with your meter, set **Reset Value - Total Energy kWh** and press **Reset - Total Energy**.
 
 ### Restarts and time synchronization
 
 Glow waits for valid time from Home Assistant before publishing Daily Energy. It restores the saved reading if it belongs to the same local date. It assigns any pulses counted while the clock was unavailable to the first date it can establish. If that gap spans midnight, Glow cannot split those pulses between days.
 
-ESPHome normally writes changed preferences to flash every 60 seconds. A sudden power loss can lose recent pulses since the last save. The ESP8266 firmware enables flash restoration for device preferences, including the daily reading. Glow cannot measure while powered off.
+ESPHome normally writes changed preferences to flash every 60 seconds. A sudden power loss can lose pulses or manual adjustments since the last save. At steady consumption, this typically means up to about a minute of readings for both sensors. The ESP8266 firmware enables flash restoration for device preferences, including the daily reading. Glow cannot measure while powered off.
 
 ### Upgrading from power integration
 
