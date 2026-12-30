@@ -59,7 +59,13 @@ _Make sure this page is opened in a Chromium-based browser on a desktop. The sof
       - When prompted, select your network from the list and enter the credentials to your 2.4 GHz Wi-Fi network.
       - Click **Connect**.
       - The Home Assistant Glow is now connected to your network.
-5. Congratulations 🎉 You have successfully installed the firmware on your Home Assistant Glow.
+5. In Home Assistant, check **Measurement status** under **Diagnostics** on the Glow device page.
+
+- **Waiting for pulses** means Glow hasn't detected a pulse since startup.
+- **Measuring** appears as soon as Glow detects a pulse.
+- **No recent pulses** means Glow detected pulses earlier but hasn't seen one for five minutes by default. This can happen when power consumption is low. If the meter LED is flashing, check the alignment of the photodiode.
+
+Congratulations 🎉 You have successfully installed the firmware on your Home Assistant Glow.
 
 ### Choose your firmware variant
 
