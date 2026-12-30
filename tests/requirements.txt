@@ -1,2 +1,5 @@
 esphome==2026.12.3
 ninja==1.13.2
+aioesphomeapi==46.34.0
+pytest==9.2.0
+pytest-asyncio==1.5.0

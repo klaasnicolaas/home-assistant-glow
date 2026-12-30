@@ -1,16 +1,38 @@
 ---
+esphome:
+  name: glow-test
+
 host:
 
 packages:
   meter: !include ../components/pulse_meter.yaml
 
-# The test drives the button directly and needs no API listener.
-api: !remove
-
 substitutions:
   pulse_pin:
     number: 26
     id: pulse_input
+
+api:
+  port: !env_var GLOW_PORT
+  encryption:
+    key: !env_var GLOW_KEY
+  batch_delay: 0ms
+  services:
+    - service: set_clock
+      variables:
+        epoch_seconds: int
+      then:
+        - lambda: id(epoch) = epoch_seconds;
+    - service: send_pulses
+      variables:
+        count: int
+      then:
+        # Keep each batch together until the next pulse meter loop.
+        - lambda: |-
+            for (int i = 0; i < count; ++i) {
+              delay(3);
+              id(pulse_input).trigger_interrupt();
+            }
 
 preferences:
   flash_write_interval: 100ms
@@ -34,91 +56,6 @@ script:
   - id: on_pulse
     then: []
 
-  - id: pulse
-    parameters:
-      count: int
-    then:
-      # Queue one batch before returning control to the pulse meter loop.
-      - lambda: |-
-          for (int i = 0; i < count; ++i) {
-            delay(3);
-            id(pulse_input).trigger_interrupt();
-          }
-      - delay: 150ms
-
-  - id: check
-    parameters:
-      scenario: string
-      daily: float
-      total: float
-    then:
-      - lambda: |-
-          const float day = id(sensor_total_daily_energy).state;
-          const float all = id(sensor_total_energy).state;
-          printf("%s daily=%.6f total=%.6f\n", scenario.c_str(), day, all);
-          const bool day_ok = std::isnan(daily) ? std::isnan(day) : fabs(day - daily) < 0.00001;
-          if (!day_ok || !(fabs(all - total) < 0.00001)) {
-            printf("Expected daily=%.6f total=%.6f\n", daily, total);
-            exit(1);
-          }
-
-esphome:
-  name: glow-test
-  on_boot:
-    priority: -100
-    then:
-      - delay: 200ms
-      - if:
-          condition:
-            lambda: |-
-              const char *boot = getenv("GLOW_BOOT");
-              return boot && std::string(boot) == "restart";
-          then:
-            - lambda: id(epoch) = 1767312000;
-            - delay: 1500ms
-            - script.execute: {id: check, scenario: restore, daily: 0.020, total: 5.010}
-            - script.execute: {id: pulse, count: 1}
-            - script.wait: pulse
-            - script.execute: {id: check, scenario: first_pulse, daily: 0.0205, total: 5.0105}
-            - lambda: |-
-                puts("PASS restart");
-                exit(0);
-
-      - script.execute: {id: pulse, count: 250}
-      - script.wait: pulse
-      - script.execute: {id: check, scenario: batch, daily: !lambda "return NAN;", total: 0.250}
-      # 2026-01-01 00:00 UTC. Wait for the production one-second interval.
-      - lambda: id(epoch) = 1767225600;
-      - delay: 1500ms
-      - script.execute: {id: check, scenario: time_sync, daily: 0.250, total: 0.250}
-      - lambda: |-
-          if (id(sensor_energy_pulse_meter).state != 0) {
-            puts("Expected zero power after timeout");
-            exit(1);
-          }
-          id(epoch) += 8 * 3600;
-      - script.execute: {id: pulse, count: 1}
-      - script.wait: pulse
-      - script.execute: {id: check, scenario: resume, daily: 0.251, total: 0.251}
-
-      # Cross midnight without another pulse.
-      - lambda: id(epoch) = 1767312000;
-      - delay: 1500ms
-      - script.execute: {id: check, scenario: midnight, daily: 0, total: 0.251}
-      - script.execute: {id: pulse, count: 10}
-      - script.wait: pulse
-      - script.execute: {id: check, scenario: next_day, daily: 0.010, total: 0.261}
-
-      - number.set: {id: select_reset_total, value: 5}
-      - button.press: button_reset_total
-      - delay: 150ms
-      - script.execute: {id: check, scenario: adjustment, daily: 0.010, total: 5}
-      - number.set: {id: select_pulse_rate, value: 2000}
-      - script.execute: {id: pulse, count: 20}
-      - script.wait: pulse
-      - script.execute: {id: check, scenario: rate_change, daily: 0.020, total: 5.010}
-      # Allow the globals and preferences components to persist the readings.
-      - delay: 2500ms
-      - lambda: |-
-          puts("PASS first");
-          exit(0);
+button:
+  - platform: restart
+    name: Restart

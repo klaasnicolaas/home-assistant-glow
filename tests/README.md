@@ -1,35 +1,39 @@
 # Energy regression tests
 
-From the repository root, use a Python 3.14 virtual environment on Linux
-with a C++ compiler (e.g. g++). Install the dependencies once.
+Use a Python 3.14 virtual environment on Linux with a C++ compiler (e.g. g++).
+From the repository root, install the dependencies once and run pytest.
 
 ```sh
 python -m pip install -r tests/requirements.txt
-python tests/run.py
+pytest
 ```
 
-The runner compiles the production pulse meter package for ESPHome's host
-platform. Each run starts with an empty preferences directory. Two processes
-share that directory to exercise ESPHome's save and restore logic. The test
-checks published sensor states, including the first pulse after restart.
-A failed check, a timeout or an incomplete boot fails the run.
+Run a single case with `pytest -k restart` or `pytest -k resume`.
 
-| Step | Daily Energy (kWh) | Total Energy (kWh) |
-| --- | ---: | ---: |
-| 250 pulses at 1000 imp/kWh before clock sync | unavailable | 0.250 |
-| Clock sync | 0.250 | 0.250 |
-| First pulse after idle timeout and an eight-hour clock jump | 0.251 | 0.251 |
-| Local midnight (UTC) without a pulse | 0 | 0.251 |
-| 10 new pulses | 0.010 | 0.261 |
-| Set total to 5 kWh with the reset button | 0.010 | 5.000 |
-| 20 pulses at 2000 imp/kWh | 0.020 | 5.010 |
-| Restart on the same day | 0.020 | 5.010 |
-| First pulse at the restored rate | 0.0205 | 5.0105 |
+## How the tests work
 
-The test injects GPIO interrupts and controls wall time. It shortens the
-pulse timeout to one second and the preferences write interval to 100 ms.
-The process exits after allowing time for a normal save. This does not
-simulate sudden power loss during a write.
+The session fixture compiles `host.yaml` once with the production pulse meter
+package. Each test starts its own ESPHome process with fresh preferences.
+Only the restart test reuses its directory for a second boot.
+
+The host listens on a dynamically selected TCP port with a random encryption
+key per session. The pytest client connects to 127.0.0.1 using aioesphomeapi.
+It subscribes to published sensor readings and waits up to five seconds for
+the expected values. No Home Assistant instance is needed.
+
+The test-only API actions inject GPIO interrupts and control a UTC clock.
+The host shortens the pulse timeout to one second and the preferences write
+interval to 100 ms. The restart button requests a clean ESPHome shutdown.
+
+| Scenario | Expected readings in kWh |
+| --- | --- |
+| Batch | 250 pulses at 1000 imp/kWh give 0.250 daily and total. |
+| Resume | After zero power and an eight-hour clock jump, one more pulse gives 0.251. |
+| Midnight | Daily drops to 0 without a pulse. Total stays at 0.010. |
+| Clock sync | Total reaches 0.010 before sync. Daily is unavailable until sync, then reaches 0.010. |
+| Manual adjustment | Resetting total to 5 preserves daily. One pulse gives 0.011 daily and 5.001 total. |
+| Rate changes | Starting at 0.010, 20 pulses at 500 or 2000 imp/kWh give 0.050 or 0.020 respectively. |
+| Restart | Total and rate restore before sync. The first new pulse gives 0.0105 daily and 5.0105 total. |
 
 ## Device checks for relevant firmware changes
 
