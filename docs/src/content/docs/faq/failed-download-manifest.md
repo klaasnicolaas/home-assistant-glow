@@ -15,7 +15,7 @@ The installer could not get the list of firmware files from the internet. Your b
 
 ## Your board is not supported
 
-There is firmware for the **ESP32**, **ESP32-C3** and **ESP8266**. Other chips, such as the ESP32-S2, ESP32-S3 and ESP32-C6, do not work with it. The name is usually printed on the metal cover of the chip.
+The installer supports the **ESP32** and **ESP32-C3**. For an **ESP8266**, see [how to reinstall 5.0.0](/faq/esp8266/). Other chips, such as the ESP32-S2, ESP32-S3 and ESP32-C6, do not work with it. The name is usually printed on the metal cover of the chip.
 
 ## Report it
 

@@ -11,11 +11,6 @@ export const shops = {
       ['AliExpress 1', 'https://s.click.aliexpress.com/e/_c33qKQuJ'],
       ['AliExpress 2', 'https://tc.tradetracker.net/?c=15640&m=12&a=417111&r=&u=%2Fitem%2F1005006391993583.html'],
     ] },
-    { model: 'ESP8266', links: [
-      ['AliExpress 1', 'https://s.click.aliexpress.com/e/_omR3PTr'],
-      ['AliExpress 2', 'https://tc.tradetracker.net/?c=15640&m=12&a=417111&r=&u=https%3A%2F%2Faliexpress.com%2Fitem%2F1005005977505151.html'],
-      ['Banggood', 'https://www.banggood.com/bang/?tt=16956_12_417111_&r=%2Fnl%2FGeekcreit-NodeMcu-Lua-ESP8266-ESP-12F-WIFI-Development-Board-p-985891.html'],
-    ] },
   ],
   wires: [
     { links: [

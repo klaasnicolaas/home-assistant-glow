@@ -20,7 +20,7 @@ on:
 jobs:
   build-firmware:
     name: Build firmware
-    uses: klaasnicolaas/home-assistant-glow/.github/workflows/build-firmware.yaml@4119c65276416c920b7313f1e18eee2c21ac7c29 # main
+    uses: ./.github/workflows/build-firmware.yaml
     with:
       release-url: ${{ github.event.release.html_url || inputs.release-url }}
       release-summary: ${{ github.event.release.body || inputs.release-summary }}
@@ -59,6 +59,7 @@ jobs:
             home_assistant_domain: "esphome",
             builds: .
           }' */manifest.json > manifest.json
+          jq -e '([.builds[].chipFamily] | sort) == ["ESP32", "ESP32-C3"]' manifest.json
       - name: 🧪 Display structure
         run: ls -R ${{ matrix.folder }}
       - name: ⬆️ Upload organized artifact

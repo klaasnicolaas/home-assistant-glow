@@ -2,7 +2,7 @@
 import Render from './Render.astro';
 import { shops, type Offer } from '~/data/shops';
 const parts: { img?: string; w?: number; name: string; note: string; more?: [string, string]; offers?: Offer[] }[] = [
-  { img: 'part-board', w: 104, name: 'ESP32 board', note: 'Recommended. An ESP32-C3 or ESP8266 works too. You need one.', offers: shops.board },
+  { img: 'part-board', w: 104, name: 'ESP32 board', note: 'Recommended. An ESP32-C3 works too. You need one.', offers: shops.board },
   { img: 'part-sensor', w: 148, name: 'LM393 photodiode board', note: 'Choose the version with a photodiode. Similar boards are sold with an LDR, a light-dependent resistor.', offers: shops.sensor },
   { img: 'part-wires', w: 148, name: 'Jumper wires', note: 'Dupont, female to female. Three for the sensor, four more for the status light.', offers: shops.wires },
   { img: 'part-led', w: 140, name: 'RGB LED, optional', note: '5 mm, common cathode. Include three current-limiting resistors, one per colour. Flashes red on every pulse and blue while there is no Wi-Fi.', offers: shops.led },

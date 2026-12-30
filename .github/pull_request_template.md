@@ -21,7 +21,6 @@
 
 - [ ] Tested on ESP32
 - [ ] Tested on ESP32-C3
-- [ ] Tested on ESP8266
 - [ ] Tested in Home Assistant
 
 **Test Configuration**:
