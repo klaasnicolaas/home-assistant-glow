@@ -18,7 +18,7 @@ You need version 6.0.0 or newer. The counter is off by default.
 
 ## Compare the counts
 
-For a quick check, look at **Measurement status**. **Measuring** means Glow is receiving pulses. To check for missed or extra pulses, open [sensor placement](/setup/#pulses), select **Compare flash and pulse counts** and enter the two counter readings and the number of flashes. You can also compare them yourself.
+For a quick [signal check](/setup/#pulses), select the **Measurement status** shown on Glow. **Measuring** means Glow is receiving pulses. To check for missed or extra pulses, compare the counts manually.
 
 1. Write down the value of **Pulses since boot**.
 2. Count at least 10 flashes on your meter.

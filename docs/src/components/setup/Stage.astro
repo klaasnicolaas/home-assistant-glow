@@ -111,7 +111,7 @@ const small = { widths: [240, 480, 720], sizes: '(max-width: 60rem) 25vw, 26vw',
   .parts li p { margin-top: 0.5rem; line-height: 1.4; } .parts b { display: block; font-weight: 650; } .parts i { font-style: normal; } .parts em { display: block; font-style: normal; font-size: 0.875rem; color: var(--ink-2); }
   .parts li[data-off] { opacity: 0.16; }
 
-  .diagram { display: grid; place-items: center; padding: 5rem 6% 3rem; } .diagram :global(.wiring) { width: 100%; max-width: 46rem; margin: 0; background: none; border: 0; padding: 0; } .diagram :global(figcaption) { text-align: center; padding-top: 1.25rem; color: var(--ink-2); }
+  .diagram { display: grid; place-items: center; padding: 5rem 6% 3rem; } .diagram :global(.wiring) { width: 100%; max-width: 46rem; margin: 0; background: none; border: 0; padding: 0; } .diagram :global(svg) { max-height: 32svh; } .diagram :global(figcaption) { text-align: center; padding-top: 1.25rem; color: var(--ink-2); }
 
   .usb :global(img) { position: absolute; left: 50%; bottom: -1px; height: 96%; width: auto; max-width: none; translate: -50% 0; }
 
@@ -131,10 +131,10 @@ const small = { widths: [240, 480, 720], sizes: '(max-width: 60rem) 25vw, 26vw',
   .shot :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; } .finish[data-led='off'] :global(.status) { display: none; }
 
   @media (max-width: 60rem) {
-    .stage { position: relative; height: 15rem; border-block: 1px solid var(--line); }
-    .stage[data-now='wiring'] { position: sticky; top: 0; height: auto; z-index: 5; } :is(.stage[data-now='board'], .stage[data-now='homeassistant']) { height: auto; } .stage[data-now='done'] { height: 20rem; }
+    .stage { position: relative; height: clamp(9rem, 24svh, 14.5rem); border-block: 1px solid var(--line); }
+    .stage[data-now='wiring'] { position: sticky; top: 0; height: auto; z-index: 5; } :is(.stage[data-now='board'], .stage[data-now='homeassistant']) { height: auto; } .stage[data-now='done'] { height: 26svh; }
     .stage[data-now='wiring'] .scene, .stage[data-now='board'] .scene, .stage[data-now='homeassistant'] .scene { position: static; }
-    .diagram { padding: 0.75rem 1rem; } .diagram :global(.wiring) { max-width: 30rem; } .diagram :global(figcaption) { display: none; }
+    .diagram { padding: 0.75rem 1rem; } .diagram :global(.wiring) { max-width: 30rem; } .diagram :global(svg) { max-height: 32svh; } .diagram :global(figcaption) { display: none; }
     .parts { padding: 1.25rem; gap: 1rem; } .parts ul { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto; gap: 0.75rem; align-items: start; } .p-board { grid-row: auto; align-self: start; }
     .parts li span { display: grid; place-items: center; height: 5.5rem; } .parts li :global(img), .p-board :global(img) { height: 5.5rem; max-height: 5.5rem !important; object-position: center; } .parts li p { font-size: 0.8125rem; text-align: center; } .parts em { display: none; } .parts .also { text-align: center; font-size: 0.875rem; }
     .usb :global(img) { height: 165%; bottom: -12%; } .found { padding: 1.25rem; gap: 0.75rem; } .found .also { font-size: 0.875rem; } .ha { padding: 0.875rem 1rem 1rem; } .bar { margin-bottom: 0.5rem; }
