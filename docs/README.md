@@ -12,6 +12,17 @@ npm run build    # build/
 python3 scripts/check-links.py     # every internal link and anchor
 ```
 
+## Setup recovery checks
+
+After building the site, run these optional browser tests from `docs/`. They use a separate Python environment from the firmware suite.
+
+```sh
+uv run --no-project --with playwright python -m playwright install chromium
+uv run --no-project --with pytest --with playwright python -m pytest scripts/test_setup.py
+```
+
+The tests serve the local build in Chromium and intercept network and serial requests. Set `CHROMIUM_EXECUTABLE` to use an existing Chromium binary instead of installing one. A simulated port error covers retry before flashing. Verify interrupted flashing, Wi-Fi provisioning and discovery on real hardware as part of the release checks below.
+
 ## Where things are
 
 | Path | What |
