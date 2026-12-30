@@ -92,7 +92,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
             <p class="hand" data-handoff hidden><button type="button" class="btn btn-quiet" data-copy>Copy a link for your computer</button><span role="status" data-copied>It opens at this step with your answers.</span></p></li>
           <li><h2>Join your Wi‑Fi</h2><p>When it asks, pick your network and enter the password. Glow needs a 2.4 GHz network.</p></li>
         </ol>
-        <details class="more"><summary>Need help?</summary><ul class="links"><li><a class="link" href="/faq/spinning-connecting/">The board is not in the list, or connecting never finishes</a></li><li><a class="link" href="/faq/failed-download-manifest/">The firmware cannot be downloaded</a></li><li><a class="link" href="/faq/change-wifi/">Set up the Wi‑Fi from your phone instead</a></li></ul></details>
+        <details class="more" data-help>
+          <summary>Installation or Wi-Fi failed?</summary>
+          <div class="links">
+            <p><b>Installation interrupted?</b> Close the installer, reconnect the USB cable and select <b>Connect your board</b> again. Your parts and wiring choices stay here.</p>
+            <p><b>Wi-Fi failed after installation?</b> Check the password and try a 2.4 GHz network. You can also <a class="link" href="/faq/change-wifi/">set up Wi-Fi from your phone</a> without flashing again.</p>
+            <a class="link" href="/faq/spinning-connecting/">The board is missing or stuck on Connecting</a>
+            <a class="link" href="/faq/failed-download-manifest/">The firmware cannot be downloaded</a>
+          </div>
+        </details>
       </section>
 
       <section data-panel="homeassistant" tabindex="-1" hidden>
@@ -152,7 +160,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           <h2>What one flash means</h2>
           <p data-energy></p>
         </div>
-        <a class="link" href="#pulses">Review pulse rate and sensor placement</a>
+        <a class="link" href="#pulses">Check the signal or pulse rate again</a>
         <dl class="summary">
           <div><dt>Meter label</dt><dd class="num" data-rate-out></dd></div>
           <div><dt>Pulse rate on Glow</dt><dd data-rate-status></dd></div>
@@ -343,41 +351,56 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   const steps = () => state.existing ? checkSteps : allSteps;
   const validBoard = (id: string) => boards.some((b) => b.id === id);
   const choices = (name: string, value: string) => $$<HTMLInputElement>(`[name=${name}]`).some((input) => input.value === value);
+
+  // Resume the build, but never treat a previous device check as a current reading.
   let state = fresh();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (saved && validBoard(saved.board) && choices('led', saved.led) && Array.isArray(saved.done) && Array.isArray(saved.wires)) {
-      state = { ...fresh(), ...saved };
-      if (!choices('meter', state.meter)) state.meter = '';
-      if (!choices('status', state.status)) state.status = '';
-      if (state.meter !== 'led' || !validRate(state.imp)) state.imp = 0;
-      state.checked = !!state.imp && saved.checked === true;
+    if (saved && typeof saved.existing === 'boolean' && validBoard(saved.board) && choices('led', saved.led)
+      && Array.isArray(saved.done) && Array.isArray(saved.wires)) {
+      state.existing = saved.existing;
+      if (steps().includes(saved.step) || saved.step === 'review-meter') state.step = saved.step;
+      if (choices('meter', saved.meter)) state.meter = saved.meter;
+      if (state.meter === 'led' && validRate(saved.imp)) state.imp = saved.imp;
+      if (!state.existing) {
+        state.board = saved.board;
+        state.led = saved.led;
+        state.wires = $$('[data-wire-row]')
+          .map((row) => row.dataset.wireRow!)
+          .filter((id) => saved.wires.includes(id) && (state.led === 'on' || !id.startsWith('led')));
+      }
+      state.done = steps().filter((id) => {
+        if (id === 'meter' && (!state.meter || (state.meter === 'led' && !state.imp))) return false;
+        return id !== 'pulses' && id !== 'done' && saved.done.includes(id);
+      });
     }
   } catch {}
   const save = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const { existing, step, board, led, meter, imp, wires, done } = state;
+      localStorage.setItem(KEY, JSON.stringify({ existing, step, board, led, meter, imp, wires, done }));
       if (!state.existing && state.done.includes('board')) localStorage.setItem('glow-board', state.board);
     } catch {}
   };
 
   // A handoff carries the label and parts, never a device confirmation.
   const from = new URLSearchParams(location.search);
-  if (from.has('board')) {
-    const board = from.get('board')!, led = from.get('led') ?? '';
+  let reviewParts = false;
+  if (['board', 'led', 'label', 'imp'].some((key) => from.has(key))) {
+    const board = from.get('board') ?? '', led = from.get('led') ?? '';
     const rate = Number(from.get('label'));
     state = fresh();
+    if (validBoard(board)) state.board = board;
     if (choices('led', led)) state.led = led;
-    if (validBoard(board) && choices('led', led)) {
-      state.board = board;
-      state.done = ['board', 'wiring'];
-    }
+    if (validBoard(board) && choices('led', led)) state.done = ['board', 'wiring'];
     if (validRate(rate)) {
       state.meter = 'led';
       state.imp = rate;
       state.done.push('meter');
     }
-    history.replaceState(null, '', location.pathname + location.hash);
+    // An incomplete handoff must not silently install the default variant.
+    reviewParts = ['#firmware', '#wifi'].includes(location.hash) && !state.done.includes('board');
+    history.replaceState(null, '', location.pathname + (reviewParts ? '#board' : location.hash));
   }
 
   const root = $('[data-setup]'), stage = $('[data-stage]'), hint = $('[data-hint]');
@@ -402,6 +425,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     const id = current();
     if (!reviewing() && !checkSteps.includes(id)) state.existing = false;
     root.dataset.view = id;
+    if (id === 'firmware') $('[data-copied]').textContent = handoffHint;
     if (id === 'pulses') {
       rateCheck.open = !!state.imp && !state.checked &&
         (state.existing || state.status === 'measuring' || previous === 'meter');
@@ -424,7 +448,8 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     $('[data-count]').textContent = id === 'done' ? 'Summary' : `Step ${reviewing() ? 1 : i} of ${ids.length - 2}`;
     $('[data-resume]').hidden = state.step !== 'review-meter' && ids.indexOf(state.step) < 1;
     if (id !== 'start') state.step = reviewing() ? 'review-meter' : id;
-    hint.textContent = '';
+    hint.textContent = reviewParts ? 'This link is incomplete. Check your board and status light.' : '';
+    reviewParts = false;
     sync();
     // Have the next picture ready, in the theme that is showing
     const dark = document.documentElement.dataset.theme === 'dark';
@@ -544,6 +569,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     if (k === 'status' && state.imp && !state.checked) rateCheck.open = r.value === 'measuring';
     state[k] = r.value; hint.textContent = '';
     if (k === 'board') state.wires = [];
+    if (k === 'led') state.wires = state.wires.filter((id) => !id.startsWith('led'));
     if (k === 'meter') {
       imp.value = '';
       state.imp = 0;
@@ -573,6 +599,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   });
 
   // Offer a handoff when the current browser cannot access the board.
+  const handoffHint = $('[data-copied]').textContent;
   const support = $('[data-support]');
   const handoff = () => ($('[data-handoff]').hidden = !/^This browser cannot/.test(support.textContent ?? ''));
   new MutationObserver(handoff).observe(support, { childList: true }); handoff();
@@ -610,7 +637,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     imp.value = '';
     imp.removeAttribute('aria-invalid');
     $('[data-imp-error]').hidden = true;
-    $('[data-for=led] details').removeAttribute('open');
+    $$<HTMLDetailsElement>('[data-panel] details').forEach((detail) => (detail.open = false));
     sync();
   }
   $$('[data-route]').forEach((button) => button.addEventListener('click', () => {
