@@ -18,12 +18,16 @@ You need version 6.0.0 or newer. The counter is off by default.
 
 ## Compare the counts
 
+For a quick [signal check](/setup/#pulses), select the **Measurement status** shown on Glow. **Measuring** means Glow is receiving pulses. To check for missed or extra pulses, compare the counts manually.
+
 1. Write down the value of **Pulses since boot**.
 2. Count at least 10 flashes on your meter.
 3. Wait five seconds, because the counter updates every five seconds. Keep counting if the meter flashes.
 4. Look at the counter again. The difference should match your count.
 
-From 420 to 430, for example, is 10 pulses. One pulse more or less is fine, as a flash can fall just before or after your count.
+From 420 to 430, for example, is 10 pulses. If the counts differ by one, try again. A flash can fall just before or after your count.
+
+To convert accepted pulses to kWh, divide by the [pulse rate](/docs/configuration/pulse-rate/) set on Glow. At 1000 imp/kWh, 10 pulses represent 0.010 kWh. Changing the rate changes the conversion, but it cannot fix a missed or extra pulse.
 
 :::tip
 Does the light flash too fast to count? Switch off something big, such as the oven or the car charger.
