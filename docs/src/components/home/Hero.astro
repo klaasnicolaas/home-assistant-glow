@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import light from '~/assets/img/hero-light.webp';
+import dark from '~/assets/img/hero-dark.webp';
+import led from '~/assets/img/hero-led.webp';
+import status from '~/assets/img/hero-status.webp';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import Lcd from './Lcd.astro';
+const shot = { widths: [640, 960, 1280, 1680], sizes: '(max-width: 60rem) 100vw, 56vw', quality: 86 };
+---
+
+<section class="hero">
+  <div class="wrap grid-hero">
+    <div class="copy">
+      <h1 class="display text-h1"><span>Your meter blinks.</span> <span>Glow counts.</span></h1>
+      <p class="lead">Home Assistant Glow is a small sensor you build yourself. It reads the flashing light on your electricity meter and sends your power and energy use to Home Assistant.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/setup/">Get started</a>
+        <a class="link" href="#meter">Will it work with my meter?</a>
+      </div>
+    </div>
+    <div class="shot">
+      <Image src={light} alt="A yellow Glow sensor on the front of a white electricity meter, wired to a second yellow case that holds the ESP board." {...shot} class="only-light" />
+      <Image src={dark} alt="A yellow Glow sensor on the front of an electricity meter in a dark cupboard, wired to a second yellow case that holds the ESP board." {...shot} class="only-dark" />
+      <Lcd />
+      <Image src={led} alt="" {...shot} class="lit led" />
+      <Image src={status} alt="" {...shot} class="lit status" />
+    </div>
+  </div>
+
+  <div class="strip" data-trace>
+    <div class="wrap readout">
+      <p class="now"><span class="watt display num"><span data-watts>640</span> W</span><span class="why num">One flash every <span data-gap>5.6</span> seconds</span></p>
+      <div class="controls">
+        <span class="ask" id="switch-on">Switch something on</span>
+        <div class="switches" role="group" aria-labelledby="switch-on">
+          <button type="button" aria-pressed="false" data-load="kettle"><i></i>Kettle</button>
+          <button type="button" aria-pressed="false" data-load="oven"><i></i>Oven</button>
+        </div>
+        <button type="button" class="pause" data-pause aria-label="Pause the demonstration" aria-pressed="false"><Pause class="i-pause" size={17} /><Play class="i-play" size={17} /></button>
+      </div>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <p class="wrap note">Example readings in real time, for a meter marked 1000 imp/kWh. The closer the flashes, the more power you use.</p>
+  </div>
+</section>
+
+<style>
+  .hero { overflow: clip; }
+  @media (max-width: 22rem) { .hero h1 { font-size: 10vw; } }
+  .grid-hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; }
+  .copy { position: relative; z-index: 1; padding-bottom: 2rem; }
+  h1 span { display: block; white-space: nowrap; }
+  .lead { max-width: 29rem; margin-top: 1.5rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+  .actions { display: flex; align-items: center; gap: 1.75rem; margin-top: 2.25rem; }
+  .shot { position: relative; aspect-ratio: 1000 / 880; width: calc(100% + 3rem); margin-left: -1rem; margin-bottom: -1px; mask-image: linear-gradient(to right, transparent, #000 9%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 5%); mask-composite: intersect; }
+  .shot :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(:root[data-theme='dark']) .shot::before { content: ''; position: absolute; inset: -10%; background: radial-gradient(closest-side, #1b2f47, transparent); opacity: 0.75; }
+
+  .strip { position: relative; border-top: 1px solid var(--line); padding-top: 1.5rem; background: var(--paper); }
+  .readout { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+  .now { display: flex; align-items: baseline; gap: 1.125rem; }
+  .watt { font-size: 2.5rem; line-height: 1; letter-spacing: -0.035em; min-width: 4.4em; }
+  .why { color: var(--ink-2); white-space: nowrap; }
+  .controls { display: flex; align-items: center; gap: 0.875rem; }
+  .ask { font-size: 0.9375rem; color: var(--ink-2); }
+  .switches { display: flex; gap: 0.5rem; }
+  .switches button { display: inline-flex; align-items: center; gap: 0.625rem; height: 2.5rem; padding: 0 0.875rem 0 0.625rem; font-size: 0.9375rem; font-weight: 600; border: 1px solid var(--line-strong); border-radius: var(--radius-control); cursor: pointer; transition: border-color 0.16s, background-color 0.16s; }
+  .switches button:hover { border-color: var(--ink-3); }
+  .switches i { position: relative; width: 1.875rem; height: 1.125rem; border-radius: 1rem; background: var(--line-strong); transition: background-color 0.18s; }
+  .switches i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--surface); transition: translate 0.18s; }
+  .switches [aria-pressed='true'] { border-color: var(--blue); background: var(--blue-soft); }
+  .switches [aria-pressed='true'] i { background: var(--blue); }
+  .switches [aria-pressed='true'] i::after { translate: 0.75rem 0; }
+  .pause { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--ink-3); border-radius: var(--radius-control); cursor: pointer; }
+  .pause:hover { color: var(--ink); background: var(--sunken); }
+  .pause[aria-pressed='false'] :global(.i-play), .pause[aria-pressed='true'] :global(.i-pause) { display: none; }
+  canvas { display: block; width: 100%; height: 5.25rem; margin-top: 0.5rem; }
+  .note { font-size: 0.875rem; color: var(--ink-3); padding-block: 0.5rem 1.75rem; border: 0; text-wrap: pretty; }
+
+  @media (min-width: 60rem) and (max-height: 900px) { .shot { width: 92%; margin-inline: auto 0; } }
+  @media (max-width: 60rem) {
+    .grid-hero { grid-template-columns: 1fr; padding-top: 2.5rem; }
+    .copy { padding-bottom: 0; }
+    .ask { display: none; } .watt { min-width: 4em; }
+    .shot { width: calc(100% + 2.5rem); margin: 0.5rem -1.25rem -1px; }
+  }
+  @media (min-width: 40rem) and (max-width: 60rem) { .shot { width: 88%; margin-inline: auto; } .lead { max-width: 36rem; } }
+  @media (max-width: 47rem) {
+    .readout { flex-direction: column; align-items: stretch; gap: 1.25rem; }
+    .now { justify-content: space-between; }
+    .watt { min-width: 0; }
+    .why { font-size: 0.9375rem; }
+    .ask { display: none; }
+    .switches { flex: 1; }
+    .switches button { flex: 1; height: 2.875rem; }
+    .pause { width: 2.875rem; height: 2.875rem; }
+  }
+  @media (max-width: 30rem) { .actions { flex-direction: column; align-items: stretch; gap: 1.125rem; text-align: center; } .actions .link { align-self: center; } }
+  @media (prefers-reduced-motion: reduce) { .pause { display: none; } }
+</style>
+
+<script>
+  import { history, isPaused, isReduced, onPulse, setLoad, setPaused, watts } from '~/scripts/pulse';
+  import { showOnLcd } from '~/scripts/lcd';
+
+  const strip = document.querySelector<HTMLElement>('[data-trace]')!;
+  const canvas = strip.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const shot = document.querySelector<HTMLElement>('.shot')!;
+  const lcd = document.querySelector<SVGElement>('[data-lcd]')!;
+  const wattEl = strip.querySelector('[data-watts]')!;
+  const gapEl = strip.querySelector('[data-gap]')!;
+  const PX_PER_S = 46;
+
+  let w = 0, h = 0, nowX = 0, visible = true;
+  let c = { line: '', ink: '', glow: '', cool: '', font: '' };
+  const measure = () => {
+    const s = getComputedStyle(document.documentElement);
+    const v = (n: string) => s.getPropertyValue(n).trim();
+    c = { line: v('--line-strong'), ink: v('--ink-3'), glow: v('--glow'), cool: v('--ink'), font: `500 13px ${getComputedStyle(document.body).fontFamily}` };
+    const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1;
+    w = r.width; h = r.height;
+    canvas.width = w * d; canvas.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    // New flashes appear straight below the sensor in the photograph
+    const b = shot.getBoundingClientRect();
+    nowX = Math.min(b.left + b.width * 0.735, w - 28);
+    draw(performance.now());
+  };
+
+  function draw(now: number) {
+    if (!w) return; // not measured yet
+    ctx.clearRect(0, 0, w, h);
+    const y = h - 22;
+    const fade = (x: number) => Math.min(1, Math.max(0, x / Math.min(220, w * 0.25)));
+    const g = ctx.createLinearGradient(0, 0, nowX, 0);
+    g.addColorStop(0, 'transparent'); g.addColorStop(0.2, c.line); g.addColorStop(1, c.line);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y, nowX, 1);
+    ctx.font = c.font; ctx.textAlign = 'center';
+    for (let i = history.length - 1; i >= 0; i--) {
+      const p = history[i]!;
+      const age = isReduced() ? (history.at(-1)!.at - p.at) + 600 : now - p.at;
+      const x = nowX - (age / 1000) * PX_PER_S;
+      if (x < -60) break;
+      const heat = Math.exp(-age / 900);
+      ctx.globalAlpha = fade(x) * 0.92;
+      ctx.fillStyle = c.cool;
+      ctx.beginPath(); ctx.roundRect(x - 1, y - 26, 2, 26, 1); ctx.fill();
+      if (heat > 0.02) {
+        ctx.globalAlpha = heat; ctx.fillStyle = c.glow;
+        ctx.beginPath(); ctx.roundRect(x - 2, y - 26 - heat * 10, 4, 26 + heat * 10, 2); ctx.fill();
+      }
+      const span = (p.gap / 1000) * PX_PER_S;
+      if (span > 44) {
+        ctx.globalAlpha = fade(x - span / 2); ctx.fillStyle = c.ink;
+        ctx.fillText(`${(p.gap / 1000).toFixed(1)} s`, x - span / 2, y + 17);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  const loop = (t: number) => { if (visible) draw(t); requestAnimationFrame(loop); };
+
+  onPulse((p) => {
+    wattEl.textContent = watts(p.watts);
+    gapEl.textContent = (p.gap / 1000).toFixed(1);
+    showOnLcd(lcd, p.total);
+    if (isReduced()) draw(performance.now());
+  });
+  new ResizeObserver(measure).observe(canvas);
+  document.addEventListener('glow:theme', measure);
+  document.fonts.ready.then(measure);
+  new IntersectionObserver(([e]) => (visible = e!.isIntersecting)).observe(canvas);
+  if (!isReduced()) requestAnimationFrame(loop);
+
+  strip.querySelectorAll<HTMLButtonElement>('[data-load]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      setLoad(b.dataset.load!, on);
+    }),
+  );
+  const pause = strip.querySelector<HTMLButtonElement>('[data-pause]')!;
+  pause.addEventListener('click', () => {
+    setPaused(!isPaused());
+    pause.setAttribute('aria-pressed', String(isPaused()));
+    pause.setAttribute('aria-label', isPaused() ? 'Resume the demonstration' : 'Pause the demonstration');
+  });
+</script>

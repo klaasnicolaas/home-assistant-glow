@@ -1,41 +1,48 @@
-# Website
+# Home Assistant Glow website
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The source of [glow-energy.io](https://glow-energy.io). A published release builds the firmware into `public/` and deploys both to GitHub Pages.
 
-### Installation
+Astro, Starlight, TypeScript, Tailwind CSS and Lucide. Static output, no backend.
 
-```
-$ yarn
-```
-
-### Local Development
-
-```
-$ yarn start
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run check    # types
+npm run build    # build/
+python3 scripts/check-links.py     # every internal link and anchor
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+## Where things are
 
-### Build
+| Path | What |
+|---|---|
+| `src/styles/global.css` | Design tokens for both themes, shared by the site and the docs |
+| `src/styles/docs.css` | Starlight, wearing those tokens |
+| `src/scripts/pulse.ts` | The one clock behind every flash on the page |
+| `src/components/home/` | Homepage sections |
+| `src/pages/setup/` | Guided setup |
+| `src/content/docs/` | Documentation and FAQ |
+| `src/content/blog/` | Blog posts; the file name is the address |
+| `public/cases/` | Case files for 3D printing |
+| `astro.config.mjs` | Build settings, sitemap and top-level redirects |
 
-```
-$ yarn build
-```
+Legacy page redirects and section links are mapped in `src/data/legacy.json` and `src/data/headings.json`. Keep their targets in sync when renaming a heading.
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+## Rules worth keeping
 
-### Deployment
+- Yellow belongs to the device and its light. Anything you can press is blue.
+- One flash is one watt-hour at 1000 imp/kWh. The demo runs in real time, so the numbers always agree.
+- Every product image has a light, a dark and a flash version.
 
-Using SSH:
+## Firmware
 
-```
-$ USE_SSH=true yarn deploy
-```
+`src/components/Installer.astro` uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/). It reads the manifests that the release workflow already publishes on glow-energy.io, for the standard and the basic firmware. Set `PUBLIC_FIRMWARE_URL` to test other builds.
 
-Not using SSH:
+## Release and rollback
 
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
+1. Publish the redesigned site with the 6.0.0 firmware. The default preview uses the current production manifests. To test the candidate, set `PUBLIC_FIRMWARE_URL` to an HTTPS origin serving the candidate files under the same paths and rebuild.
+2. Run `npm ci`, `npm run check`, `npm run build` and `python3 scripts/check-links.py` from this directory. Open the production build on a phone and desktop. Check the installer, search, setup handoff, light and dark themes, and old links from `src/data/legacy.json` and `src/data/headings.json`.
+3. Inspect the Pages artifact before publishing. Both `home-assistant-glow/manifest.json` and `glow-basic/manifest.json` must reference the intended release and contain ESP32, ESP32-C3 and ESP8266 builds. Verify that every factory part and OTA file exists at its listed path. Keep a copy of the last known good site and the release firmware directories.
+4. Flash a spare board over USB with the candidate. Verify Wi-Fi provisioning, discovery, pulse rate and measurement status against the meter. After publication check both live manifests and the installer again.
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+For a website regression, revert the website changes on a fix branch and review the diff before merging to `main`. Keep the released firmware, package references and both manifest paths unchanged. Restore the matching deploy workflow together with the site (Docusaurus expects `docs/static`, Astro expects `docs/public`). Run **Deploy firmware** manually from `main` with the current release URL and summary. This rebuilds firmware too, so compare the staged versions and paths with the saved release before approving the Pages deployment. Verify both live manifests, downloads and installation links. A website rollback does not downgrade installed devices.

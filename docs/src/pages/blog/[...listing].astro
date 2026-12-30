@@ -1,0 +1,44 @@
+---
+import { feed } from '~/scripts/feed';
+import Site from '~/layouts/Site.astro';
+
+export async function getStaticPaths() {
+  const posts = await feed.posts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  const groups = (key: (post: typeof posts[number]) => string) =>
+    Object.entries(Object.groupBy(posts, key));
+
+  return [
+    { params: { listing: 'archive' }, props: { title: 'Archive', sections: groups((p) => String(p.data.date.getUTCFullYear())).reverse() } },
+    { params: { listing: 'authors' }, props: { title: 'Authors', sections: groups((p) => p.data.author) } },
+    { params: { listing: 'tags' }, props: { title: 'Tags', sections: [], tags } },
+    ...tags.map((tag) => ({
+      params: { listing: `tags/${tag}` },
+      props: { title: `#${tag}`, sections: [['Posts', posts.filter((p) => p.data.tags.includes(tag))] as const] },
+    })),
+  ];
+}
+const { title, sections, tags } = Astro.props;
+---
+<Site title={`${title} | Home Assistant Glow`} description={`${title} on the Home Assistant Glow blog.`}>
+  <article class="wrap">
+    <a class="link" href="/blog/">All posts</a>
+    <h1 class="display text-h1">{title}</h1>
+    {tags && <ul>{tags.map((tag) => <li><a class="link" href={`/blog/tags/${tag}/`}>#{tag}</a></li>)}</ul>}
+    {sections.map(([label, posts]) => (
+      <section>
+        <h2 class="text-title">{label}</h2>
+        <ul>{posts?.map((post) => (
+          <li><time>{post.data.date.toISOString().slice(0, 10)}</time><a class="link" href={`/blog/${post.id}/`}>{post.data.title}</a></li>
+        ))}</ul>
+      </section>
+    ))}
+  </article>
+</Site>
+
+<style>
+  article { padding-block: 4rem 6rem; }
+  h1, section, ul { margin-top: 1.5rem; }
+  li { border-top: 1px solid var(--line); padding-block: 1rem; }
+  time { color: var(--ink-3); margin-right: 1.5rem; }
+</style>

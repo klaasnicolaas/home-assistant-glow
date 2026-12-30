@@ -24,7 +24,7 @@ on:
         default: "Check the release notes for more information."
   pull_request:
     branches-ignore:
-      - renovate/docusaurus**
+      - renovate/astro**
     paths:
       - home-assistant-glow/**
       - glow-basic/**

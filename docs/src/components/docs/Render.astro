@@ -1,0 +1,16 @@
+---
+/** One of the product renders, in the version that fits the theme. */
+import { Image } from 'astro:assets';
+interface Props { name: string; alt: string; width?: number }
+const { name, alt, width } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('~/assets/img/*.webp', { eager: true });
+const get = (t: string) => Object.entries(files).find(([k]) => k.endsWith(`/${name}-${t}.webp`))![1].default;
+const w = width ? width * 2 : undefined;
+---
+
+<Image src={get('light')} alt={alt} width={w ?? get('light').width} class="render only-light" style={width && `width:${width}px`} />
+<Image src={get('dark')} alt={alt} width={w ?? get('dark').width} class="render only-dark" style={width && `width:${width}px`} />
+
+<style>
+  .render { margin: 0 !important; max-width: 100%; height: auto; }
+</style>

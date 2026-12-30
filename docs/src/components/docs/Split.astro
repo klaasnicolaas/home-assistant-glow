@@ -1,0 +1,25 @@
+---
+/** Text next to something to look at. Stacks when the page gets narrow. */
+interface Props { flip?: boolean; follow?: boolean }
+const { flip = false, follow = false } = Astro.props;
+---
+
+<div class:list={['split', { flip, follow }]}>
+  <div class="text"><slot /></div>
+  <div class="visual"><slot name="visual" /></div>
+</div>
+
+<style>
+  .split { display: grid; gap: 1.5rem; margin-top: 1rem; }
+  .split > div { min-width: 0; margin-top: 0 !important; }
+  .split > div > :global(:first-child), .visual > :global(div:first-child > :first-child) { margin-top: 0 !important; }
+  .split :global(h2), .split :global(.sl-heading-wrapper) { margin-top: 0 !important; }
+  .split:has(:global(h2)) { margin-top: 2.75rem; }
+  .visual :global(.render), .visual :global(img[src*='real-glow']) { object-fit: cover; }
+  .visual :global(.render[src*='macro']) { aspect-ratio: 8 / 5; }
+  @container doc (min-width: 46rem) {
+    .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+    .flip .visual { order: -1; }
+    .follow .visual { position: sticky; top: 6rem; }
+  }
+</style>

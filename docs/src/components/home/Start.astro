@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import photo from '~/assets/img/real-glow.jpg';
+const steps = [
+  { id: 'meter', t: 'Check your meter', d: 'Find the light and note the number.' },
+  { id: 'board', t: 'Choose your board', d: 'ESP32, ESP32-C3 or ESP8266.' },
+  { id: 'wiring', t: 'Connect the parts', d: 'Three wires for the sensor.' },
+  { id: 'firmware', t: 'Install the firmware', d: 'From the browser, then join your Wi‑Fi.' },
+  { id: 'homeassistant', t: 'Add Glow to Home Assistant', d: 'It finds Glow by itself.' },
+  { id: 'pulses', t: 'Place the sensor', d: 'And watch the first pulse arrive.' },
+];
+---
+
+<section class="start">
+  <div class="wrap inner">
+    <figure>
+      <Image src={photo} alt="A finished Glow on an electricity meter. A yellow sensor case sits on a Kamstrup meter, wired to a yellow case with the ESP board." widths={[640, 1000, 1500]} sizes="(max-width: 60rem) 100vw, 48vw" quality={82} />
+      <figcaption>A finished Glow on a Kamstrup meter, in the printed cases.</figcaption>
+    </figure>
+    <div>
+      <h2 class="display text-h2">From bare meter to first reading</h2>
+      <ol>
+        {steps.map((s) => <li><a href={`/setup/#${s.id}`}><b>{s.t}</b><span>{s.d}</span></a></li>)}
+      </ol>
+      <div class="actions">
+        <a class="btn btn-primary" href="/setup/">Start the guided setup</a>
+        <a class="link" href="/docs/getting-started/">Read it as one page</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .start { padding-block: clamp(4.5rem, 8vw, 7.5rem); }
+  .inner { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
+  figure :global(img) { width: 100%; height: auto; border-radius: var(--radius-panel); }
+  figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-3); }
+  ol { position: relative; margin-top: 1.75rem; }
+  ol::before { content: ''; position: absolute; left: 0.5rem; top: 1.5rem; bottom: 1.5rem; width: 1px; background: var(--line-strong); }
+  li a { position: relative; display: grid; grid-template-columns: 1fr; padding: 0.625rem 0 0.625rem 2.25rem; text-decoration: none; }
+  li a::before { content: ''; position: absolute; left: 0; top: 1.3rem; width: 1.0625rem; height: 2px; border-radius: 1px; background: var(--ink); transition: background-color 0.4s, box-shadow 0.4s; }
+  li a:hover::before { background: var(--glow); box-shadow: 0 0 0 1px var(--glow); transition-duration: 0.03s; }
+  li b { font-weight: 650; }
+  li span { color: var(--ink-2); font-size: 0.9375rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+  @media (max-width: 60rem) { .inner { grid-template-columns: 1fr; } }
+</style>

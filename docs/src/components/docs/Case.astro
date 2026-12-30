@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import { Download } from '@lucide/astro';
+interface Props { photos: [ImageMetadata, string][]; files: [string, string][] }
+const { photos, files } = Astro.props;
+---
+
+<div class="case">
+  <div class="photos not-content">{photos.map(([src, alt]) => <Image src={src} alt={alt} width={900} />)}</div>
+  <div class="text">
+    <slot />
+    <div class="files not-content">{files.map(([label, href]) => <a href={href} download><Download size={18} aria-hidden="true" /><span>{label}</span></a>)}</div>
+  </div>
+</div>
+
+<style>
+  .case { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .photos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .photos :global(img) { width: 100%; aspect-ratio: 4 / 3; height: 100%; object-fit: cover; border-radius: var(--radius-control); }
+  .case > div { margin-top: 0 !important; } .text > :global(:first-child) { margin-top: 0; }
+  .files { display: grid; gap: 0.5rem; margin-top: 1.25rem; }
+  .files a { display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.875rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--blue); font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+  .files a:hover { border-color: var(--blue); }
+  @container doc (min-width: 46rem) { .case { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; } }
+</style>

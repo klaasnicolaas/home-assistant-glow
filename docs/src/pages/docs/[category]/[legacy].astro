@@ -1,0 +1,27 @@
+---
+import routes from '~/data/legacy.json';
+
+export function getStaticPaths() {
+  return Object.entries(routes).map(([path, props]) => {
+    const [category, legacy] = path.split('/');
+    return { params: { category, legacy }, props };
+  });
+}
+const { to, anchors } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Page moved</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site)} />
+    <script is:inline define:vars={{ to, anchors }}>
+      // A static redirect cannot see the fragment. Translate it in the browser.
+      const key = location.hash.slice(1);
+      const target = Object.hasOwn(anchors, key) ? anchors[key] : '';
+      location.replace(target.startsWith('/') ? target : target ? to.split('#')[0] + '#' + target : to);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${to}`} /></noscript>
+  </head>
+  <body><a href={to}>Continue to the new page</a></body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "/docs/configuration/rename/": {
+    "step-by-step-guide-to-rename-your-glow": "_top",
+    "renaming-entity-ids-optional": "what-about-the-entity-ids",
+    "helpful-resources": "what-about-the-entity-ids",
+    "why-rename-the-device": "_top"
+  },
+  "/docs/getting-started/": {
+    "choose-your-firmware-variant": "2-install-the-firmware",
+    "option-2---in-home-assistant": "4-set-the-pulse-rate",
+    "step-2-install-firmware": "2-install-the-firmware",
+    "step-3-connect-to-home-assistant": "3-add-glow-to-home-assistant",
+    "step-4-configure-the-pulse-rate": "4-set-the-pulse-rate",
+    "step-6-sit-back-and-relax": "youre-done",
+    "step-1-hardware": "1-connect-the-parts",
+    "disclamer": "before-you-start",
+    "step-5-print-the-case": "/docs/hardware/cases/#sensor",
+    "option-1---via-the-web-interface": "/docs/configuration/pulse-rate/#on-glows-own-web-page",
+    "step-2---install-firmware": "2-install-the-firmware"
+  },
+  "/docs/introduction/": {
+    "how-do-i-know-if-my-meter-is-supported": "will-it-work-with-my-meter",
+    "what-does-it-do": "_top"
+  }
+}

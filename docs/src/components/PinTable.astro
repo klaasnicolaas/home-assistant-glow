@@ -1,0 +1,14 @@
+---
+import { boards } from '~/data/boards';
+const rows = [['Sensor', 'VCC', '3V3'], ['Sensor', 'GND', 'GND'], ['Sensor', 'DO', 'DO'], ['Light', 'Red via resistor', 'R'], ['Light', 'Green via resistor', 'G'], ['Light', 'Blue via resistor', 'B'], ['Light', 'GND', 'GND']] as const;
+---
+
+<table>
+  <thead><tr><th>Part</th><th>Pin</th>{boards.map((b) => <th data-col={b.id}>{b.name}</th>)}</tr></thead>
+  <tbody>{rows.map(([part, pin, k]) => <tr><td>{part}</td><td><strong>{pin}</strong></td>{boards.map((b) => <td data-col={b.id}>{k in b.pins ? b.pins[k as 'DO'] : k}</td>)}</tr>)}</tbody>
+</table>
+
+<style>
+  [data-current] { background: var(--blue-soft); color: var(--ink); font-weight: 600; }
+  @media (max-width: 40rem) { table:has([data-current]) [data-col]:not([data-current]) { display: none; } }
+</style>

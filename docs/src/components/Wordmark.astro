@@ -1,0 +1,13 @@
+---
+import Star from './Star.astro';
+---
+
+<a href="/" class="mark" aria-label="Home Assistant Glow, home">
+  <Star />
+  <span>Home Assistant <b>Glow</b></span>
+</a>
+
+<style>
+  .mark { display: inline-flex; align-items: center; gap: 0.625rem; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-size: 1.0625rem; letter-spacing: -0.02em; font-weight: 500; white-space: nowrap; }
+  b { font-weight: 750; }
+</style>

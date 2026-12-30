@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import light from '~/assets/img/macro-light.webp';
+import dark from '~/assets/img/macro-dark.webp';
+import led from '~/assets/img/macro-led.webp';
+import TapReader from '~/components/TapReader.astro';
+const m = { widths: [640, 1000, 1350], sizes: '(max-width: 60rem) 100vw, 52vw', quality: 88 };
+---
+
+<section class="meter" id="meter">
+  <figure class="macro">
+    <Image src={light} alt="Close-up of a meter: a small round light with the text 1000 imp/kWh printed next to it." {...m} class="only-light" />
+    <Image src={dark} alt="Close-up of a meter: a small round light with the text 1000 imp/kWh printed next to it." {...m} class="only-dark" />
+    <Image src={led} alt="" {...m} class="lit" />
+  </figure>
+  <div class="text">
+    <h2 class="display text-h2">Look for a small light marked imp/kWh</h2>
+    <p class="lead">Go to your electricity meter. If a light on the front blinks and the text beside it says something like <strong>1000 imp/kWh</strong>, Glow can most likely read it.</p>
+    <div class="rate">
+      <p>
+        <label for="rate">My meter says</label>
+        <select id="rate" data-rate>
+          {[500, 800, 1000, 1600, 2000, 3200, 5000, 10000].map((r) => <option value={r} selected={r === 1000}>{r}</option>)}
+        </select>
+        <span>imp/kWh.</span>
+      </p>
+      <p class="answer" aria-live="polite">So it flashes <b data-r1>1,000 times</b> for every kilowatt-hour, and one flash is <b data-r2>1 watt-hour</b>. With a 2,000 W kettle on, it flashes <b data-r3>every 1.8 seconds</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap after">
+  <TapReader />
+  <div class="limits">
+    <h3 class="text-title">When Glow is not the answer</h3>
+    <ul>
+      <li><b>No blinking light.</b> Meters with a spinning disc have nothing for the sensor to see. A few meters have S0 terminals instead, which <a class="link" href="/docs/advanced/s0-port/">take some extra wiring</a>.</li>
+      <li><b>The light says kvarh.</b> That one counts reactive energy, not the energy you pay for. Look for a second light.</li>
+      <li><b>You have solar panels.</b> While you feed power back, the flashes for imported energy can stop. Glow then has nothing to count.</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .meter { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; background: var(--sunken); overflow: clip; }
+  .macro { position: relative; height: 100%; min-height: 33rem; background: var(--line); }
+  .macro :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; }
+  .text { padding: 4rem clamp(1.25rem, 4vw, 2.5rem) 4rem clamp(2rem, 6vw, 5.5rem); max-width: 41rem; }
+  .lead { margin-top: 1.25rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink-2); }
+  strong { font-weight: 650; color: var(--ink); }
+  .rate { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line-strong); }
+  .rate > p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; font-weight: 600; font-size: 1.125rem; }
+  select { appearance: none; height: 2.75rem; padding: 0 2.25rem 0 0.875rem; font: inherit; font-weight: 700; color: var(--ink); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237a8796' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.75rem center; border: 1px solid var(--line-strong); border-radius: var(--radius-control); font-variant-numeric: tabular-nums; cursor: pointer; }
+  select:hover { border-color: var(--ink-3); }
+  .answer { margin-top: 1rem; color: var(--ink-2); line-height: 1.7; }
+  .answer b { color: var(--ink); font-weight: 650; }
+  .after { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem); padding-block: clamp(4rem, 7vw, 6rem); align-items: start; }
+  .limits ul { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  .limits li { color: var(--ink-2); line-height: 1.6; }
+  .limits b { display: block; color: var(--ink); font-weight: 650; }
+  .limits h3 { font-weight: 650; }
+  @media (max-width: 60rem) {
+    .meter, .after { grid-template-columns: 1fr; }
+    .macro { min-height: 0; aspect-ratio: 1.25; }
+    .text { padding: 2.5rem clamp(1.25rem, 4vw, 2.5rem) 3.5rem; }
+  }
+</style>
+
+<script>
+  const select = document.querySelector<HTMLSelectElement>('[data-rate]')!;
+  const q = (s: string) => document.querySelector(s)!;
+  const n = (v: number, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d });
+  const update = () => {
+    const r = +select.value;
+    q('[data-r1]').textContent = `${n(r)} times`;
+    const wh = 1000 / r;
+    q('[data-r2]').textContent = `${n(wh, 3)} watt-hour${wh === 1 ? '' : 's'}`;
+    const s = 1800 / r;
+    q('[data-r3]').textContent = s < 1 ? `${n(1 / s, 1)} times a second` : `every ${n(s, 1)} seconds`;
+    document.dispatchEvent(new CustomEvent('glow:rate', { detail: r }));
+  };
+  select.addEventListener('change', update);
+</script>

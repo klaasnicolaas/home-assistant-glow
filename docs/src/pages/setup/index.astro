@@ -1,0 +1,408 @@
+---
+import X from '@lucide/astro/icons/x';
+import Site from '~/layouts/Site.astro';
+import Wordmark from '~/components/Wordmark.astro';
+import ThemeToggle from '~/components/ThemeToggle.astro';
+import TapReader from '~/components/TapReader.astro';
+import Installer from '~/components/Installer.astro';
+import Stage from '~/components/setup/Stage.astro';
+import { boards } from '~/data/boards';
+
+const steps = [['meter', 'Meter'], ['board', 'Parts'], ['wiring', 'Wiring'], ['firmware', 'Firmware'], ['homeassistant', 'Connect'], ['pulses', 'Place']] as const;
+const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND', 'GND', 'GND', 'black'], ['led-Red', 'Red via resistor', 'R', 'red'], ['led-GND', 'Longest leg', 'GND', 'black'], ['led-Green', 'Green via resistor', 'G', 'green'], ['led-Blue', 'Blue via resistor', 'B', 'blue']] as const;
+---
+
+<Site title="Guided setup | Home Assistant Glow" description="Build and connect your Home Assistant Glow, one step at a time." bare>
+  <div class="setup" data-setup>
+    <header class="top"><Wordmark /><div class="tools"><ThemeToggle /><a class="close" href="/" aria-label="Close the guided setup"><X size={20} stroke-width={1.75} aria-hidden="true" /></a></div></header>
+
+    <nav class="trace" aria-label="Setup steps">
+      <ol>{steps.map(([id, t]) => <li><a href={`#${id}`} data-step={id}><i></i><span>{t}</span></a></li>)}</ol>
+      <p data-count>Step 1 of 6</p>
+    </nav>
+
+    <Stage />
+
+    <div class="work">
+      <p class="resume" data-resume hidden>Welcome back. Your answers are still here. <button type="button" class="link" data-restart>Start over</button></p>
+
+      <section data-panel="meter" tabindex="-1">
+        <h1 class="display">What do you see on your meter?</h1>
+        <p class="lead">Walk to your electricity meter and look at the front.</p>
+        <fieldset class="choices" data-meter>
+          <legend class="sr-only">What is on your meter?</legend>
+          <label><input type="radio" name="meter" value="led" /><span><b>A light marked imp/kWh</b>It blinks, faster when you use more.</span></label>
+          <label><input type="radio" name="meter" value="s0" /><span><b>No light, but terminals marked S0</b>Often on meters inside the fuse box.</span></label>
+          <label><input type="radio" name="meter" value="disc" /><span><b>A spinning disc</b>An older meter, without a light.</span></label>
+          <label><input type="radio" name="meter" value="unsure" /><span><b>I am not sure</b>Show me what to look for.</span></label>
+        </fieldset>
+        <div aria-live="polite">
+          <div class="result" data-for="led" hidden>
+            <h2>That is the light Glow reads.</h2>
+            <p class="inline"><label for="imp">Number printed next to it</label> <span><input id="imp" type="number" inputmode="numeric" min="10" max="10000" step="10" value="1000" aria-describedby="imp-error" /> imp/kWh</span></p>
+            <p class="err" id="imp-error" data-imp-error hidden>Enter a multiple of 10 between 10 and 10,000.</p>
+            <details class="more"><summary>See how much power you use right now</summary><div class="taptry"><TapReader /></div></details>
+          </div>
+          <div class="result" data-for="s0" hidden><h2>Possible, with some extra wiring.</h2><p>Glow can count S0 pulses if you add a resistor and change a setting. The rest of this guide is about the light, so follow the S0 page instead.</p><a class="btn btn-primary" href="/docs/advanced/s0-port/">Use an S0 port</a></div>
+          <div class="result" data-for="disc" hidden><h2>Glow cannot read this meter.</h2><p>It needs a light that blinks. Your grid operator may replace old meters, so it can be worth asking. You can also <a class="link" href="https://github.com/klaasnicolaas/home-assistant-glow/discussions">ask the community</a> for alternatives.</p></div>
+          <div class="result" data-for="unsure" hidden><h2>Look for a small light with a number.</h2><p>It is often red and no bigger than a lentil, as in the picture. The text beside it ends in <b>imp/kWh</b>. Switch on a kettle and watch: the light that speeds up is the right one. If it says <b>kvarh</b>, look for a second light.</p><p>Found it? Choose the first answer.</p></div>
+        </div>
+      </section>
+
+      <section data-panel="board" tabindex="-1" hidden>
+        <h1 class="display">Which board do you have?</h1>
+        <p class="lead">All three work. The next step shows the right pins for yours.</p>
+        <fieldset class="choices" data-board><legend class="sr-only">Your board</legend>
+          {boards.map((b, i) => <label><input type="radio" name="board" value={b.id} checked={i === 0} /><span><b>{b.name}</b>{b.note}</span></label>)}
+        </fieldset>
+        <fieldset class="choices two" data-led><legend>Add a status light?</legend>
+          <label><input type="radio" name="led" value="on" checked /><span><b>Yes</b>Use a common-cathode RGB LED and three series resistors.</span></label>
+          <label><input type="radio" name="led" value="off" /><span><b>No</b>Use the sensor on its own.</span></label>
+        </fieldset>
+        <p class="after">Still have to buy something? See the <a class="link" href="/docs/hardware/parts/">parts list</a>.</p>
+      </section>
+
+      <section data-panel="wiring" tabindex="-1" hidden>
+        <h1 class="display">Connect the parts</h1>
+        <p class="lead">Leave the USB cable unplugged. Tick a wire once it is in place, and the next one appears.</p>
+        <ul class="checks" data-checks>
+          {wires.map(([id, a, b, color], i) => (
+            <li class:list={[i > 2 && 'for-led']}>{i === 0 && <h2>Sensor</h2>}{i === 3 && <h2>Status light</h2>}<label data-wire-row={id}><input type="checkbox" /><i class={color}></i><span>{a}</span><b data-row-pin={b}>{b}</b></label></li>
+          ))}
+        </ul>
+        <p class="done" data-wired role="status"></p>
+        <p class="after">The colours of your wires do not matter, only where they go.</p>
+      </section>
+
+      <section data-panel="firmware" tabindex="-1" hidden>
+        <h1 class="display">Bring the board to life</h1>
+        <p class="lead">Your browser installs the firmware. There is nothing to download.</p>
+        <ol class="tasks">
+          <li><h2>Connect the board over USB</h2><p>Use a USB cable that can also copy files.</p></li>
+          <li><h2>Install the firmware</h2><p data-which></p><Installer setup />
+            <p class="hand" data-handoff hidden><button type="button" class="btn btn-quiet" data-copy>Copy a link for your computer</button><span role="status" data-copied>It opens at this step with your answers.</span></p></li>
+          <li><h2>Join your Wi‑Fi</h2><p>When it asks, pick your network and enter the password. Glow needs a 2.4 GHz network.</p></li>
+        </ol>
+        <details class="more"><summary>It does not work</summary><ul class="links"><li><a class="link" href="/faq/spinning-connecting/">The board is not in the list, or connecting never finishes</a></li><li><a class="link" href="/faq/failed-download-manifest/">The firmware cannot be downloaded</a></li><li><a class="link" href="/faq/change-wifi/">Set up the Wi‑Fi from your phone instead</a></li></ul></details>
+      </section>
+
+      <section data-panel="homeassistant" tabindex="-1" hidden>
+        <h1 class="display">Add Glow to Home Assistant</h1>
+        <p class="lead">Home Assistant finds Glow by itself when both are on the same network.</p>
+        <ol class="tasks">
+          <li><h2>Open your devices</h2><p>In Home Assistant, go to <b>Settings</b>, then <b>Devices &amp; services</b>.</p><a class="btn btn-quiet" href="https://my.home-assistant.io/redirect/integrations/" target="_blank" rel="noopener">Open Devices &amp; services</a></li>
+          <li><h2>Add your Glow</h2><p>Select <b>Add</b> on the <b data-device-name>Home Assistant Glow</b> card, then <b>Submit</b>.</p></li>
+        </ol>
+        <details class="more"><summary>It does not work</summary><ul class="links"><li><p><b>No card?</b> Check that Glow and Home Assistant use the same network, then wait a minute and reload the page.</p></li><li><a class="link" href="/faq/encryption-key-required/">Home Assistant asks for an encryption key</a></li></ul></details>
+      </section>
+
+      <section data-panel="pulses" tabindex="-1" hidden>
+        <h1 class="display">Place the sensor</h1>
+        <p class="lead">Move the board to a charger near your meter. Hold the sensor right over the light. Then open the Glow device page.</p>
+        <fieldset class="choices" data-status><legend>What does Measurement status say?</legend>
+          <label><input type="radio" name="status" value="measuring" /><span><b>Measuring</b></span></label>
+          <label><input type="radio" name="status" value="waiting" /><span><b>Waiting for pulses</b></span></label>
+          <label><input type="radio" name="status" value="quiet" /><span><b>No recent pulses</b></span></label>
+        </fieldset>
+        <div aria-live="polite">
+          <div class="result" data-status-for="measuring" hidden><h2>It works. Fix the sensor in place.</h2><p data-rate-line></p></div>
+          <div class="result" data-status-for="waiting" hidden><h2>Glow has not seen a flash yet.</h2><p>Move the sensor a few millimetres at a time and wait for the meter to flash. Still nothing? <a class="link" href="/faq/wrong-soldered-diode/">Check the photodiode</a>.</p></div>
+          <div class="result" data-status-for="quiet" hidden><h2>No flash for five minutes.</h2><p>That is normal when you use very little. Switch on a kettle. If the light flashes and this text stays, move the sensor.</p></div>
+        </div>
+      </section>
+
+      <section data-panel="done" tabindex="-1" hidden>
+        <h1 class="display" data-outcome>Setup summary</h1>
+        <p class="lead" data-advice></p>
+        <a class="link" href="#pulses">Review sensor placement</a>
+        <dl class="summary"><div><dt>Meter</dt><dd class="num"><span data-rate-out>1000</span> imp/kWh</dd></div><div><dt>Board</dt><dd data-sum-board>ESP32</dd></div><div><dt>Firmware</dt><dd data-sum-firmware>Standard</dd></div></dl>
+        <h2>Good to do next</h2>
+        <ul class="nextup">
+          <li><a href="/docs/configuration/energy-dashboard/"><b>Add it to the Energy dashboard</b><span>See your use and costs per day</span></a></li>
+          <li><a href="/docs/hardware/cases/"><b>Print the cases</b><span>They keep daylight out and the sensor in place</span></a></li>
+          <li><a href="/docs/configuration/pulse-diagnostics/"><b>Check the count</b><span>Compare Glow with your meter</span></a></li>
+        </ul>
+        <button type="button" class="link again" data-restart>Set up another Glow</button>
+      </section>
+    </div>
+
+    <div class="move"><div><button type="button" class="btn btn-quiet" data-back>Back</button><button type="button" class="btn btn-primary" data-next>Continue</button><p data-hint role="status"></p></div></div>
+  </div>
+</Site>
+
+<style>
+  .setup { --pad: clamp(1.25rem, 5.5vw, 6rem); display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1.08fr); min-height: 100dvh; }
+  .setup > :global(.stage) { grid-column: 2; grid-row: 1 / -1; }
+  .top, .trace, .work, .move { grid-column: 1; padding-inline: var(--pad); }
+  @media (max-width: 22rem) { .top :global(.mark) { font-size: 0.9375rem; } }
+  .top { display: flex; align-items: center; height: 4.5rem; }
+  .tools { position: fixed; z-index: 10; right: 1.25rem; top: 1.25rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 72%, transparent); }
+  .close { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); transition: color 0.16s, background-color 0.16s; } .close:hover { color: var(--ink); background: var(--sunken); }
+
+  /* Progress, drawn like the trace on the home page: one mark per step on a wire */
+  .trace { padding-top: 0.5rem; }
+  .trace ol { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; max-width: 33rem; border-bottom: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 1.75rem / 100% 1px no-repeat; }
+  .trace a { display: grid; justify-items: start; color: var(--ink-3); font-size: 0.875rem; text-decoration: none; }
+  .trace i { align-self: end; width: 2px; height: 0.625rem; margin-top: 1.125rem; border-radius: 1px; background: var(--line-strong); transform-origin: bottom; transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), margin 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.35s; }
+  .trace span { padding-top: 0.375rem; } .trace a:hover { color: var(--ink); }
+  .trace a[data-done] i { height: 1rem; margin-top: 0.75rem; background: var(--ink); } .trace a[data-done] { color: var(--ink-2); }
+  .trace a[aria-current] i { width: 4px; height: 1.75rem; margin-top: 0; background: var(--glow); } .trace a[aria-current] { color: var(--ink); font-weight: 650; }
+  .trace p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .work { padding-block: clamp(1.75rem, 5vh, 4rem) 1.75rem; } .work > * { max-width: 33rem; }
+  section:focus { outline: none; } section[hidden] { display: none; }
+  .setup[data-dir] section { animation: step 0.36s cubic-bezier(0.2, 0.7, 0.2, 1); } @keyframes step { from { opacity: 0; translate: calc(var(--dir, 1) * 1.25rem) 0; } } .setup[data-dir='back'] { --dir: -1; }
+  h1 { font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.625rem); line-height: 1.12; letter-spacing: -0.035em; }
+  .lead { margin-top: 0.75rem; font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; } b { font-weight: 650; color: var(--ink); }
+  h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+  .resume { margin-bottom: 1.25rem; color: var(--ink-2); font-size: 0.9375rem; } button.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .after { margin-top: 1.5rem; font-size: 0.9375rem; color: var(--ink-2); }
+
+  .choices { display: grid; gap: 0.5rem; margin-top: 1.75rem; border: 0; padding: 0; } .choices legend:not(.sr-only) { font-weight: 650; margin-bottom: 0.75rem; } .two { grid-template-columns: 1fr 1fr; }
+  .choices label { display: flex; gap: 0.875rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-control); cursor: pointer; transition: border-color 0.16s, background-color 0.16s; }
+  .choices label:hover { border-color: var(--ink-3); } .choices label:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); } .choices label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input[type='radio'], input[type='checkbox'] { accent-color: var(--blue); width: 1.125rem; height: 1.125rem; margin-top: 0.2rem; flex: none; outline: none; }
+  .choices span { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); } .choices b { display: block; font-size: 1rem; }
+
+  .result { margin-top: 1.5rem; scroll-margin-bottom: 6.5rem; animation: step 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); --dir: 0; } .result > p { margin-top: 0.375rem; color: var(--ink-2); } .result > .btn { margin-top: 1rem; }
+  .inline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  input[type='number'] { width: 6rem; height: 2.75rem; margin-right: 0.375rem; padding: 0 0.75rem; font: inherit; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-control); font-variant-numeric: tabular-nums; }
+  input[aria-invalid='true'] { border-color: var(--alarm); } .result > .err { color: var(--alarm); }
+  .more { margin-top: 1.25rem; } .more summary { width: fit-content; font-weight: 600; color: var(--blue); cursor: pointer; } .more > :not(summary) { margin-top: 1rem; }
+  .taptry { padding: 1.5rem; background: var(--sunken); border-radius: var(--radius-panel); } .taptry :global(.tap) { grid-template-columns: 1fr auto; gap: 1.5rem; } .taptry :global(h3) { display: none; } .taptry :global(.words > p:not(.result)) { margin-top: 0; font-size: 0.9375rem; } .taptry :global(.ring) { width: 8rem; height: 8rem; } .taptry :global(.dome) { width: 5.75rem; height: 5.75rem; } .taptry :global(.reset) { width: 8rem; bottom: -1.25rem; }
+  .links { display: grid; gap: 0.625rem; color: var(--ink-2); }
+
+  .checks { margin-top: 1.25rem; } .checks h2 { font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); padding: 0.75rem 0 0.25rem; }
+  .checks label { display: grid; grid-template-columns: auto 1.5rem 1fr auto; align-items: center; gap: 0.875rem; min-height: 2.75rem; padding: 0.375rem 1rem; border: 1px solid transparent; border-bottom-color: var(--line); cursor: pointer; transition: background-color 0.2s, border-color 0.2s; } .checks input { margin: 0 !important; }
+  .checks label:hover { background: var(--sunken); } .checks label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; border-radius: var(--radius-control); }
+  .checks i { height: 5px; border-radius: 3px; background: var(--w); } .red { --w: #cc352d; } .yellow { --w: #f0b51c; } .black { --w: #2a323b; } .green { --w: #2c9458; } .blue { --w: #2a6fd0; } :global(:root[data-theme='dark']) .black { --w: #55626f; }
+  .checks b { font-variant-numeric: tabular-nums; } .checks label:has(:checked) :is(span, b) { color: var(--ink-3); font-weight: 400; }
+  .checks label[data-now] { background: var(--surface); border-color: var(--blue); border-radius: var(--radius-control); } .checks label[data-now] span { font-weight: 650; }
+  .checks[data-led='off'] .for-led { display: none; } .done:empty { display: none; } .done { margin-top: 1.25rem; font-weight: 650; }
+
+  .tasks { counter-reset: t; margin-top: 2rem; } .tasks > li { counter-increment: t; position: relative; padding: 0 0 1.75rem 2.75rem; }
+  .tasks > li::before { content: counter(t); position: absolute; left: 0; top: -0.125rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tasks > li:not(:last-child)::after { content: ''; position: absolute; left: 0.875rem; top: 2rem; bottom: 0.5rem; width: 1px; background: var(--line-strong); }
+  .tasks p { margin-top: 0.25rem; color: var(--ink-2); } .tasks .btn, .tasks :global(.installer) { margin-top: 1rem; } .tasks :global(.installer .btn) { margin-top: 0; }
+  .hand { display: grid; gap: 0.5rem; justify-items: start; } .hand .btn { margin-top: 0.75rem; } .hand span { font-size: 0.9375rem; } .hand[hidden] { display: none; }
+
+  .summary { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin: 1.75rem 0 2rem; padding: 1.125rem 0; border-block: 1px solid var(--line-strong); } .summary dt { font-size: 0.875rem; color: var(--ink-2); } .summary dd { font-weight: 650; }
+  .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
+
+  .move { position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; max-width: 33rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
+
+  @media (max-width: 60rem) {
+    .setup { grid-template: auto auto auto 1fr auto / minmax(0, 1fr); } .setup > :global(.stage) { grid-column: 1; grid-row: 3; }
+    .top { height: 4rem; } .tools { position: static; background: none; padding: 0; margin-left: auto; margin-right: -0.5rem; }
+    .trace { display: flex; align-items: end; gap: 1.25rem; padding-block: 0 1rem; } .trace ol { flex: 1; max-width: none; padding-bottom: 1px; } .trace li:first-child span, .trace span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .trace a { min-width: 2rem; } .trace li:last-child a { min-width: 0; } .trace p { position: static; width: auto; height: auto; clip-path: none; font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; line-height: 1; }
+    .work { padding-top: 1.75rem; } .work > *, .move > div { max-width: 40rem; margin-inline: auto; } 
+    section { scroll-margin-top: 1rem; }
+  }
+  @media (max-width: 34rem) {
+    .move { padding-block: 0.75rem; } .move > div { flex-wrap: wrap; } .move [data-next] { flex: 1; } .move p { order: -3; flex: 0 0 100%; } .move p:empty { display: none; }
+    .taptry { padding: 1.25rem; } .taptry :global(.tap) { grid-template-columns: 1fr; } .summary { gap: 0.75rem; }
+  }
+</style>
+
+<script>
+  import { boards } from '~/data/boards';
+  import { onPulse } from '~/scripts/pulse';
+  import { showOnLcd } from '~/scripts/lcd';
+
+  type State = { meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
+  const KEY = 'glow-setup';
+  const fresh = (): State => ({ meter: '', imp: 1000, board: 'esp32', led: 'on', status: '', done: [], wires: [] });
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+
+  const validRate = (n: number) => Number.isInteger(n) && n >= 10 && n <= 10000 && n % 10 === 0;
+  let state = fresh();
+  try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch {}
+  if (!validRate(state.imp)) state.imp = 0;
+  // Answers brought along from another device, see [data-copy]
+  const from = new URLSearchParams(location.search);
+  if (from.has('board')) {
+    const ok = (k: string, list: string[]) => (list.includes(from.get(k) ?? '') ? from.get(k)! : undefined);
+    const rate = Number(from.get('imp'));
+    state = { ...fresh(), meter: ok('meter', ['led', 's0', 'disc', 'unsure']) ?? '', board: ok('board', boards.map((b) => b.id)) ?? 'esp32', led: ok('led', ['on', 'off']) ?? 'on', imp: validRate(rate) ? rate : 0, done: ['meter', 'board', 'wiring'] };
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  if (!state.imp) {
+    state.done = [];
+    state.status = '';
+    history.replaceState(null, '', '#meter');
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem('glow-board', state.board); } catch {} };
+
+  const root = $('[data-setup]'), stage = $('[data-stage]'), hint = $('[data-hint]');
+  const next = $<HTMLButtonElement>('[data-next]'), back = $<HTMLButtonElement>('[data-back]');
+  const ids = $$('[data-panel]').map((p) => p.dataset.panel!);
+  const total = ids.length - 1; // the last panel is the finish, not a step
+  const moved: Record<string, string> = { wifi: 'firmware', rate: 'pulses', help: 'pulses' }; // links from before
+  const current = () => { const h = location.hash.slice(1); return Math.max(0, ids.indexOf(moved[h] ?? h)); };
+  let shown = -1;
+
+  function render(focus = false) {
+    if (!state.imp && current() !== 0) history.replaceState(null, '', '#meter');
+    const i = current(), id = ids[i]!;
+    if (shown >= 0 && i !== shown) root.dataset.dir = i < shown ? 'back' : 'on';
+    shown = i;
+    $$('[data-panel]').forEach((p, n) => (p.hidden = n !== i));
+    $$('[data-scene]').forEach((s) => (s.hidden = s.dataset.scene !== id));
+    stage.dataset.now = id;
+    $$('[data-step]').forEach((a, n) => { n === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.toggleAttribute('data-done', state.done.includes(a.dataset.step!)); });
+    $('[data-count]').textContent = i === total ? 'Summary' : `Step ${i + 1} of ${total}`;
+    hint.textContent = '';
+    back.hidden = i === 0;
+    buttons();
+    // Have the next picture ready, in the theme that is showing
+    const dark = document.documentElement.dataset.theme === 'dark';
+    setTimeout(() => $$<HTMLImageElement>(`[data-scene="${ids[i + 1]}"] img:not(.only-${dark ? 'light' : 'dark'})`).forEach((m) => (m.loading = 'eager')), 600);
+    if (focus) { $('[data-resume]').hidden = true; $(`[data-panel="${id}"]`).focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }
+  }
+
+  function buttons() {
+    const id = ids[current()];
+    const detour = (id === 'meter' && ['s0', 'disc'].includes(state.meter)) || (id === 'pulses' && state.status !== 'measuring');
+    next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? 'Finish' : 'Continue';
+    next.className = `btn ${detour ? 'btn-quiet' : 'btn-primary'}`;
+  }
+
+  const outcomes: Record<string, [string, string]> = {
+    measuring: ['Your Glow is counting', 'You selected Measuring. Compare the pulse count with the flashes on your meter to check the alignment.'],
+    waiting: ['Waiting for the first pulse', 'Check that the sensor covers the light. Watch for a flash and check Measurement status again.'],
+    quiet: ['No recent pulses', 'Glow saw pulses earlier. Check the sensor position if the meter is flashing now.'],
+    unknown: ['Finish setting up your Glow', 'Open the device in Home Assistant and check Measurement status to confirm that Glow sees the flashes.'],
+  };
+
+  function sync() {
+    const b = boards.find((x) => x.id === state.board)!;
+    const led = state.led === 'on';
+    // Answers
+    for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => (r.checked = r.value === state[k]));
+    $$('[data-for]').forEach((r) => (r.hidden = r.dataset.for !== state.meter));
+    $$('[data-status-for]').forEach((r) => (r.hidden = r.dataset.statusFor !== state.status));
+    // Meter and parts
+    const meter = $('[data-scene=meter]');
+    meter.dataset.answer = state.meter; $('[data-disc]').hidden = state.meter !== 'disc';
+    $('[data-need-board]').textContent = `${b.name} board`;
+    $('[data-look]').hidden = b.id === 'esp32';
+    $('[data-need-wires]').textContent = led ? '7' : '3';
+    $('[data-need-led]').toggleAttribute('data-off', !led);
+    // Wiring: what is in, what is next
+    const fig = $('[data-wiring]');
+    fig.dataset.led = state.led; fig.dataset.build = '';
+    fig.dispatchEvent(new CustomEvent('glow:board', { detail: state.board }));
+    $('[data-checks]').dataset.led = state.led;
+    $$('[data-row-pin]').forEach((e) => { const v = (b.pins as Record<string, string>)[e.dataset.rowPin!]; if (v) e.textContent = v; });
+    const rows = $$('[data-wire-row]');
+    const open = rows.filter((r) => (led || !r.dataset.wireRow!.startsWith('led')) && !state.wires.includes(r.dataset.wireRow!));
+    rows.forEach((r) => {
+      const id = r.dataset.wireRow!, isIn = state.wires.includes(id), now = r === open[0];
+      r.querySelector('input')!.checked = isIn;
+      r.toggleAttribute('data-now', now);
+      fig.querySelector<SVGElement>(`[data-wire="${id}"]`)!.dataset.state = isIn ? 'in' : now ? 'now' : 'todo';
+    });
+    $('[data-wired]').textContent = open.length ? '' : 'Everything is connected.';
+    // Firmware
+    const kind = $<HTMLInputElement>(`[name=variant][value=${led ? 'standard' : 'basic'}]`);
+    if (!kind.checked) { kind.checked = true; kind.dispatchEvent(new Event('change', { bubbles: true })); }
+    $('[data-which]').textContent = led ? 'You get the Standard version, because you added a status light.' : 'You get the Basic version, because you skipped the status light.';
+    // Placing
+    const place = $('[data-scene=pulses]');
+    place.dataset.state = state.status || 'waiting';
+    $('[data-mock-status]').textContent = { measuring: 'Measuring', quiet: 'No recent pulses' }[state.status] ?? 'Waiting for pulses';
+    $$('[data-device-name]').forEach((el) => (el.textContent = led ? 'Home Assistant Glow' : 'Glow Basic'));
+    $('[data-rate-line]').textContent = state.imp === 1000 ? 'Your meter gives 1000 flashes per kWh, and that is what Glow expects. Nothing to change.' : `One more thing: on the same page, change Pulse rate from 1000 to ${state.imp}. Otherwise the numbers are wrong.`;
+    // Finish
+    const [title, advice] = Object.hasOwn(outcomes, state.status) ? outcomes[state.status] : outcomes.unknown;
+    $('[data-outcome]').textContent = title;
+    $('[data-advice]').textContent = advice;
+    $('[data-rate-out]').textContent = state.imp ? String(state.imp) : 'Unknown';
+    $('[data-sum-board]').textContent = b.name;
+    $('[data-sum-firmware]').textContent = led ? 'Standard' : 'Basic';
+    $('[data-scene=done]').dataset.led = state.led;
+    $<HTMLDetailsElement>('[data-for=led] details').hidden = !state.imp;
+    if (state.imp) document.dispatchEvent(new CustomEvent('glow:rate', { detail: state.imp }));
+    buttons(); save();
+  }
+
+  // The meter in the pictures keeps blinking, and the readings follow it
+  const lcd = $<SVGElement>('[data-lcd]');
+  onPulse((p) => showOnLcd(lcd, p.total));
+
+  for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => r.addEventListener('change', () => {
+    if (k !== 'status') {
+      state.status = '';
+      state.done = state.done.filter((id) => ids.indexOf(id) < current());
+    }
+    state[k] = r.value; hint.textContent = '';
+    if (k === 'board') state.wires = [];
+    if (k === 'meter' && state.meter !== 'led' && !state.imp) {
+      imp.value = '1000';
+      state.imp = 1000;
+      imp.setAttribute('aria-invalid', 'false');
+      $('[data-imp-error]').hidden = true;
+    }
+    sync();
+    if (k === 'meter' || k === 'status') $(k === 'meter' ? '[data-for]:not([hidden])' : '[data-status-for]:not([hidden])')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }));
+  const imp = $<HTMLInputElement>('#imp');
+  imp.addEventListener('input', () => {
+    const ok = validRate(imp.valueAsNumber);
+    imp.setAttribute('aria-invalid', String(!ok));
+    $('[data-imp-error]').hidden = ok;
+    state.imp = ok ? imp.valueAsNumber : 0;
+    if (ok) sync();
+    else {
+      $('[data-for=led] details')?.removeAttribute('open');
+      save();
+    }
+    $<HTMLDetailsElement>('[data-for=led] details').hidden = !ok;
+  });
+  $$('[data-wire-row]').forEach((r) => {
+    const id = r.dataset.wireRow!, input = r.querySelector('input')!;
+    const line = $(`[data-wiring] [data-wire="${id}"]`);
+    const show = (on: boolean) => { const live = on && line.dataset.state === 'in'; $('[data-wiring]').toggleAttribute('data-focus', live); line.toggleAttribute('data-on', live); };
+    r.addEventListener('pointerenter', () => show(true)); r.addEventListener('pointerleave', () => show(false));
+    input.addEventListener('change', () => { state.wires = input.checked ? [...state.wires, id] : state.wires.filter((x) => x !== id); show(false); sync(); });
+  });
+
+  // Offer a handoff when the current browser cannot access the board.
+  const support = $('[data-support]');
+  const handoff = () => ($('[data-handoff]').hidden = !/^This browser cannot/.test(support.textContent ?? ''));
+  new MutationObserver(handoff).observe(support, { childList: true }); handoff();
+  $('[data-copy]').addEventListener('click', async () => {
+    const u = new URL(location.pathname, location.origin);
+    u.search = String(new URLSearchParams({ meter: state.meter, imp: String(state.imp), board: state.board, led: state.led })); u.hash = 'firmware';
+    try { await navigator.clipboard.writeText(String(u)); $('[data-copied]').textContent = 'Copied. Open it in Chrome or Edge on your computer.'; }
+    catch { $('[data-copied]').textContent = String(u); }
+  });
+
+  next.addEventListener('click', () => {
+    const i = current(), id = ids[i]!;
+    if (id === 'done') { location.href = '/'; return; }
+    if (id === 'meter' && !state.meter) { hint.textContent = 'Choose what you see on your meter first.'; $('[name=meter]').focus(); return; }
+    if (id === 'meter' && imp.getAttribute('aria-invalid') === 'true' && state.meter === 'led') { hint.textContent = 'Check the number next to the light.'; imp.focus(); return; }
+    if (!state.done.includes(id)) state.done.push(id);
+    save();
+    location.hash = ids[i + 1]!;
+  });
+  back.addEventListener('click', () => (location.hash = ids[current() - 1]!));
+  $$('[data-restart]').forEach((b) => b.addEventListener('click', () => { state = fresh(); imp.value = '1000'; imp.setAttribute('aria-invalid', 'false'); $('[data-imp-error]').hidden = true; sync(); if (location.hash.slice(1) === 'meter' || !location.hash) render(true); else location.hash = 'meter'; }));
+  addEventListener('hashchange', () => render(true));
+
+  imp.value = state.imp ? String(state.imp) : '';
+  if (!state.imp) {
+    imp.setAttribute('aria-invalid', 'true');
+    $('[data-imp-error]').hidden = false;
+  }
+  sync();
+  if (!location.hash && state.done.length) {
+    const open = ids.find((x) => !state.done.includes(x)) ?? 'done';
+    history.replaceState(null, '', `#${open}`);
+    $('[data-resume]').hidden = open === 'done';
+  }
+  render();
+</script>

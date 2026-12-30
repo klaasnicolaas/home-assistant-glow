@@ -2,5 +2,5 @@
 .claude/
 
 # Ignore the build output directory
-docs/static/glow-basic
-docs/static/home-assistant-glow
+docs/public/glow-basic
+docs/public/home-assistant-glow

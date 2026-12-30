@@ -1,0 +1,65 @@
+---
+title: Wiring
+description: Connect the photodiode sensor and the status light to an ESP32, ESP32-C3 or ESP8266.
+sidebar:
+  order: 2
+---
+import Split from '~/components/docs/Split.astro';
+import Render from '~/components/docs/Render.astro';
+import WiringDiagram from '~/components/WiringDiagram.astro';
+import PinTable from '~/components/PinTable.astro';
+import { LinkCard, Steps } from '@astrojs/starlight/components';
+
+Three wires connect the sensor to the board. Four more connect the status light, if you use one. Choose your board to see its pins.
+
+<WiringDiagram picker />
+
+:::caution[Check the labels first]
+Boards with the same name can have their pins in a different order. Follow the text printed on your board, not the position in a picture.
+:::
+
+## Connect the sensor
+
+<Steps>
+1. Unplug the USB cable.
+2. Connect **VCC** to **3V3**. Do not use the 5 V pin.
+3. Connect **GND** to any **GND** pin.
+4. Connect **DO** to the pulse pin of your board. **AO** stays empty.
+</Steps>
+
+## Pins for your board
+
+<PinTable />
+
+Use a common-cathode RGB LED. Connect the common cathode to **GND**. Put a separate current-limiting resistor in series with each colour pin (R, G and B). Choose the resistors for the LED’s forward voltage and rated current at 3.3 V, within the output limits of your board. Check the LED datasheet for the pin order.
+
+The status light is optional. It flashes red for every pulse and blue while Glow has no Wi-Fi.
+
+## Place the sensor
+
+<Split>
+
+<Steps>
+1. Power Glow with the USB cable. A light on the sensor board shows that it has power.
+2. Hold the black bulb over the light on your meter.
+3. Turn the small screw on the blue block until the second light on the sensor board follows the meter. It should go on and off with every flash.
+4. Fix the sensor in place. No daylight should reach the bulb.
+</Steps>
+
+<Fragment slot="visual"><Render name="part-sensor" alt="The sensor board, with the black bulb at the front and the screw on the blue block" /></Fragment>
+</Split>
+
+Not sure that Glow sees every flash? [Compare the counts](/docs/configuration/pulse-diagnostics/#compare-the-counts). If the light on the sensor board never changes, see [Glow does not see any pulses](/faq/wrong-soldered-diode/).
+
+## Use a different pin
+
+This needs [your own firmware](/docs/advanced/firmware-changes/). Add the pin under the `substitutions:` line that is already in your configuration:
+
+```yaml title="your_glow_config.yaml" {2}
+substitutions:
+  pulse_pin: GPIO27
+```
+
+## Next step
+
+<LinkCard title="Install the firmware" href="/install/" description="From Chrome or Edge, over USB." />

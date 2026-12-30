@@ -1,0 +1,228 @@
+@layer base, starlight, theme, components, utilities;
+
+@import '@fontsource-variable/wix-madefor-display/index.css';
+@import '@fontsource-variable/wix-madefor-text/index.css';
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/*
+  Glow tokens
+  -----------
+  paper / surface / sunken   the wall, things on it, things cut into it
+  ink 1-3                    text, by importance
+  blue                       everything you can press or follow (Home Assistant's side of the story)
+  glow                       light and the device itself. Never used for interface decoration.
+*/
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --paper: #f4f6f8;
+  --surface: #ffffff;
+  --sunken: #e9edf1;
+  --ink: #0e1b2b;
+  --ink-2: #475667;
+  --ink-3: #5f6d7d;
+  --line: #d8dfe6;
+  --line-strong: #b5c0cb;
+  --blue: #0a6aaa;
+  --blue-hover: #07548a;
+  --on-blue: #ffffff;
+  --blue-soft: #e1eef7;
+  --glow: #ffb300;
+  --glow-ink: #855600;
+  --glow-soft: #fff1cf;
+  --alarm: #c8322b;
+  --shadow-lift: 0 1px 2px rgb(14 27 43 / 0.06), 0 8px 24px -12px rgb(14 27 43 / 0.18);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0a1320;
+  --surface: #111d2d;
+  --sunken: #060d17;
+  --ink: #ecf1f6;
+  --ink-2: #a8b6c5;
+  --ink-3: #8292a3;
+  --line: #1e2c3d;
+  --line-strong: #3a4c60;
+  --blue: #5cbaf2;
+  --blue-hover: #8ccff8;
+  --on-blue: #06131f;
+  --blue-soft: #11293d;
+  --glow: #ffb81f;
+  --glow-ink: #ffc95c;
+  --glow-soft: #2a2110;
+  --alarm: #ff6f61;
+  --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -16px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --font-sans: 'Wix Madefor Text Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Wix Madefor Display Variable', 'Wix Madefor Text Variable', ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-blue: var(--blue);
+  --color-blue-hover: var(--blue-hover);
+  --color-on-blue: var(--on-blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-glow: var(--glow);
+  --color-glow-ink: var(--glow-ink);
+  --color-glow-soft: var(--glow-soft);
+
+  /* Type: 14 / 16 / 18 / 21, then display sizes that shrink with the viewport */
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-title: 1.3125rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.015em;
+  --text-h2: clamp(1.875rem, 1.45rem + 1.75vw, 2.75rem);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h1: clamp(2.5rem, 1.55rem + 3.6vw, 4.125rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.04em;
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--glow);
+    color: #0e1b2b;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 620;
+    text-wrap: balance;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: var(--on-blue);
+  }
+  .btn-primary:hover {
+    background: var(--blue-hover);
+  }
+  .btn-quiet {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-quiet:hover {
+    border-color: var(--ink-3);
+    background: var(--surface);
+  }
+  .btn-small {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  .link {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.16s;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Focus: one ring everywhere */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Theme-specific imagery. Lazy images that are display:none are never fetched. */
+:root[data-theme='dark'] .only-light,
+:root:not([data-theme='dark']) .only-dark {
+  display: none !important;
+}
+
+/*
+  The pulse. pulse.ts sets data-lit on <html> for 110 ms on every flash.
+  On is instant, off is a slow cool-down, the way an LED looks to the eye.
+*/
+.lit {
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+:root[data-lit] .lit {
+  opacity: 1;
+  transition-duration: 0.03s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .lit {
+    opacity: 0.85;
+  }
+}

@@ -1,0 +1,125 @@
+---
+/**
+ * Schematic wiring for every supported board. Pin names come from src/data/boards.ts,
+ * so the documentation and the guided setup can never disagree with each other.
+ */
+import { boards, type BoardId } from '~/data/boards';
+interface Props { board?: BoardId; led?: boolean; picker?: boolean }
+const { board = 'esp32', led = true, picker = false } = Astro.props;
+const current = boards.find((b) => b.id === board)!;
+// y positions on the board edge
+const S = [
+  { k: 'VCC', at: '3V3', color: 'red', y: 92 },
+  { k: 'DO', at: 'DO', color: 'yellow', y: 132 },
+  { k: 'GND', at: 'GND', color: 'black', y: 172 },
+];
+const L = [
+  { k: 'Red', at: 'R', color: 'red', y: 262 },
+  { k: 'GND', at: 'GND', color: 'black', y: 302 },
+  { k: 'Green', at: 'G', color: 'green', y: 342 },
+  { k: 'Blue', at: 'B', color: 'blue', y: 382 },
+];
+const label = (at: string) => (at in current.pins ? current.pins[at as keyof typeof current.pins] : at);
+---
+
+<figure class="wiring not-content" data-wiring data-board={board} data-led={led ? 'on' : 'off'} data-pins={JSON.stringify(Object.fromEntries(boards.map((b) => [b.id, { name: b.name, ...b.pins }])))}>
+  {picker && (
+    <div class="picker" role="radiogroup" aria-label="Your board">
+      {boards.map((b) => <button type="button" role="radio" aria-checked={b.id === board ? 'true' : 'false'} tabindex={b.id === board ? 0 : -1} data-pick={b.id}>{b.name}</button>)}
+    </div>
+  )}
+  <svg viewBox="0 0 760 440" role="img" aria-label="Wiring diagram. The sensor's VCC, DO and GND pins and the status light's RGB pins (each through its own resistor) connect to the board as listed in the table.">
+    <g class="board">
+      <rect x="40" y="30" width="210" height="380" rx="10" />
+      <rect class="can" x="75" y="62" width="100" height="112" rx="4" />
+      <path class="ant" d="M80 50v-10h14v10h14v-10h14v10h14v-10h14v10h14v-10" />
+      <rect class="usb" x="98" y="384" width="56" height="34" rx="6" />
+      <text class="name" x="85" y="124" data-name>{current.name}</text>
+    </g>
+    {[...S, ...L].map((w, i) => (
+      <g class:list={['wire', w.color, i >= S.length && 'for-led']} data-wire={i < S.length ? w.k : `led-${w.k}`}>
+        <path class="case" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
+        <path class="core" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
+        {i >= S.length && w.at !== 'GND' && (
+          <rect class="resistor" x="366" y={w.y - 10} width="54" height="20" />
+        )}
+        <circle cx="250" cy={w.y} r="6" />
+        <text class="pin" x="236" y={w.y + 5} text-anchor="end" data-pin={w.at}>{label(w.at)}</text>
+      </g>
+    ))}
+    <g class="module">
+      <rect x="500" y="66" width="168" height="152" rx="6" />
+      {S.map((w) => <text x="516" y={w.y + 5}>{w.k}</text>)}
+      <text x="516" y={209} class="nc">AO, not used</text>
+      <rect class="pot" x="592" y="82" width="34" height="34" rx="3" /><circle class="screw" cx="609" cy="99" r="8" />
+      <path class="leg" d="M668 134h18M668 150h18" />
+      <path class="eye" d="M686 122h34a20 20 0 0 1 0 40h-34z" />
+    </g>
+    <g class="rgb for-led">
+      <path class="leg" d="M536 262h50c14 0 14 30 34 40M536 302h84M536 342h50c14 0 14-22 34-32M536 382h62c16 0 10-52 32-64" />
+      {L.map((w) => <text x="546" y={w.y - 8}>{w.k}</text>)}
+      <path class="bulb" d="M626 270h40a40 40 0 0 1 0 80h-40z" /><rect class="bulb" x="616" y="264" width="12" height="92" rx="2" />
+    </g>
+  </svg>
+  <figcaption><slot>Match the labels printed on your board. Their position differs from board to board.</slot></figcaption>
+</figure>
+
+<style>
+  .wiring { margin: 0; margin-block-start: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 1rem 1rem 0.875rem; }
+  svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  figcaption { font-size: 0.875rem; color: var(--ink-3); padding: 0.5rem 0.25rem 0; }
+  .picker { display: inline-flex; gap: 0.25rem; margin-bottom: 0.5rem; padding: 0.25rem; background: var(--sunken); border-radius: var(--radius-control); }
+  .picker button { margin: 0; padding: 0.4rem 0.875rem; font: 600 0.875rem/1.4 var(--font-sans); color: var(--ink-2); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .picker button:hover { color: var(--ink); }
+  .picker [aria-checked='true'] { color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgb(14 27 43 / 0.14); }
+  .board rect { fill: #1a222b; } :global(:root[data-theme='dark']) .board > rect:first-child { fill: #05090f; stroke: var(--line-strong); } .board .can { fill: #c5cad0; } .board .usb { fill: #9aa3ad; } .ant { fill: none; stroke: #c79f45; stroke-width: 2.5; }
+  .name { font-size: 17px; font-weight: 700; fill: #3b444d; }
+  .pin { font-size: 15px; font-weight: 600; fill: #eef2f6; }
+  .resistor { fill: var(--surface); stroke: var(--w); stroke-width: 3; }
+  [data-build] .wire[data-state='todo'] .resistor { visibility: hidden; }
+  .wire circle { fill: #d9b457; stroke: #1a222b; stroke-width: 2; }
+  .wire path { fill: none; stroke-linecap: round; transition: stroke-width 0.16s; }
+  .case { stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 7.5; } .core { stroke-width: 5; stroke: var(--w); }
+  .red { --w: #cc352d; } .yellow { --w: #f0b51c; } .black { --w: #2a323b; } .green { --w: #2c9458; } .blue { --w: #2a6fd0; }
+  :global(:root[data-theme='dark']) .black { --w: #55626f; }
+  .module > rect:first-child { fill: #1552ae; } .module text { font-size: 15px; font-weight: 600; fill: #fff; } .module .nc { font-weight: 400; font-size: 13.5px; opacity: 0.8; }
+  .pot { fill: #3b86ea; } .screw { fill: #dcb75f; } .leg { fill: none; stroke: #9aa3ad; stroke-width: 3.5; stroke-linecap: round; } .eye { fill: #14181d; }
+  :global(:root[data-theme='dark']) .eye { fill: #2a333d; }
+  .rgb text { font-size: 14px; fill: var(--ink-2); } .bulb { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); stroke: var(--line-strong); stroke-width: 1.5; }
+  [data-led='off'] .for-led { opacity: 0.12; }
+  [data-focus] .wire { opacity: 0.22; transition: opacity 0.16s; }
+  [data-focus] .wire[data-on] { opacity: 1; } [data-focus] .wire[data-on] .core { stroke-width: 8; }
+  /* Guided setup: wires appear one by one */
+  [data-build] .wire path { opacity: 0; } [data-build] .wire[data-state='in'] path { opacity: 1; }
+  [data-build] .wire[data-state='now'] path { opacity: 1; stroke-dasharray: 1.2; animation: draw 0.9s cubic-bezier(0.3, 0.6, 0.2, 1); } [data-build] .wire[data-state='now'] .core { stroke-width: 7; }
+  [data-build] .wire[data-state='now'] circle { r: 9px; }
+  @keyframes draw { from { stroke-dashoffset: 1.2; } to { stroke-dashoffset: 0; } }
+  @media (max-width: 40rem) { .wiring { padding: 0.625rem 0.5rem 0.75rem; } .can, .name { display: none; } .pin, .module text { font-size: 25px; } .pin { transform: translateY(4px); } .module .nc { font-size: 20px; } .rgb text { font-size: 22px; } figcaption { padding-inline: 0.5rem; } }
+</style>
+
+<script>
+  const boardKey = 'glow-board';
+  document.querySelectorAll<HTMLElement>('[data-wiring]').forEach((el) => {
+    const pins = JSON.parse(el.dataset.pins!) as Record<string, Record<string, string>>;
+    const picks = [...el.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const set = (id: string) => {
+      const p = pins[id];
+      if (!p) return;
+      el.dataset.board = id;
+      el.querySelector('[data-name]')!.textContent = p.name!;
+      el.querySelectorAll<SVGTextElement>('[data-pin]').forEach((t) => { const v = p[t.dataset.pin!]; if (v) t.textContent = v; });
+      picks.forEach((b) => { const on = b.dataset.pick === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      document.querySelectorAll<HTMLElement>('[data-col]').forEach((c) => c.toggleAttribute('data-current', c.dataset.col === id));
+    };
+    el.addEventListener('glow:board', (e) => set((e as CustomEvent<string>).detail));
+    picks.forEach((b, i) => {
+      const go = (n: HTMLButtonElement) => { try { localStorage.setItem(boardKey, n.dataset.pick!); } catch {} set(n.dataset.pick!); n.focus(); };
+      b.addEventListener('click', () => go(b));
+      b.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (step) { e.preventDefault(); go(picks[(i + step + picks.length) % picks.length]!); }
+      });
+    });
+    if (picks.length) { let saved = null; try { saved = localStorage.getItem(boardKey); } catch {} set(saved ?? el.dataset.board!); }
+  });
+</script>

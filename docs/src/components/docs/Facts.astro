@@ -1,0 +1,13 @@
+---
+/** The few numbers of a setting, before the explanation. */
+interface Props { items: [label: string, value: string][] }
+const { items } = Astro.props;
+---
+
+<dl class="facts not-content">{items.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+
+<style>
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1.25rem 2rem; margin: 2rem 0 0; padding: 1.25rem 0; border-block: 1px solid var(--line); }
+  dt { font-size: 0.875rem; color: var(--ink-2); }
+  dd { margin: 0.125rem 0 0; font-size: 1.125rem; font-weight: 620; color: var(--ink); }
+</style>

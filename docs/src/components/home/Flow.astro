@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import hl from '~/assets/img/flow-h-light.webp';
+import hd from '~/assets/img/flow-h-dark.webp';
+import hg from '~/assets/img/flow-h-led.webp';
+import vl from '~/assets/img/flow-v-light.webp';
+import vd from '~/assets/img/flow-v-dark.webp';
+import vg from '~/assets/img/flow-v-led.webp';
+import wireH from '~/data/wire-h.json';
+import wireV from '~/data/wire-v.json';
+const path = (pts: number[][], w: number, h: number) => 'M' + pts.map(([x, y]) => `${((x! * w) / 100).toFixed(1)} ${((y! * h) / 100).toFixed(1)}`).join('L');
+const H = { widths: [1320, 2070, 3112], sizes: '(max-width: 80rem) 118vw, 1380px', quality: 86 };
+const V = { widths: [430, 670], sizes: '50vw', quality: 86 };
+const steps = [
+  { t: 'The meter flashes', d: 'Each flash is a fixed amount of energy. At 1000 imp/kWh, that is 1 watt-hour.' },
+  { t: 'The sensor sees it', d: 'A photodiode over the light turns the flash into an electrical signal.' },
+  { t: 'The board times it', d: 'It measures the time since the previous flash. Less time means more power.' },
+  { t: 'Home Assistant shows it', d: 'Readings arrive as sensors, over your own Wi‑Fi.' },
+];
+---
+
+<section class="flow">
+  <div class="wrap">
+    <div class="intro">
+      <h2 class="display text-h2">Follow a single flash</h2>
+      <p>This is the inside of a Glow, with the cases off. Three wires carry everything.</p>
+    </div>
+
+    <div class="stage">
+      <div class="scene wide">
+        <Image src={hl} alt="From left to right: the light on a meter, a small blue sensor board facing it, three jumper wires, and an ESP32 board." {...H} class="only-light" />
+        <Image src={hd} alt="From left to right: the light on a meter, a small blue sensor board facing it, three jumper wires, and an ESP32 board." {...H} class="only-dark" />
+        <Image src={hg} alt="" {...H} class="lit" />
+        <svg viewBox="0 0 1000 333" preserveAspectRatio="none" aria-hidden="true"><path class="spark" pathLength="100" d={path(wireH, 1000, 333)} /></svg>
+      </div>
+      <div class="scene tall">
+        <Image src={vl} alt="From top to bottom: the light on a meter, a small blue sensor board facing it, three jumper wires, and an ESP32 board." {...V} class="only-light" />
+        <Image src={vd} alt="From top to bottom: the light on a meter, a small blue sensor board facing it, three jumper wires, and an ESP32 board." {...V} class="only-dark" />
+        <Image src={vg} alt="" {...V} class="lit" />
+        <svg viewBox="0 0 430 1000" preserveAspectRatio="none" aria-hidden="true"><path class="spark" pathLength="100" d={path(wireV, 430, 1000)} /></svg>
+      </div>
+      <svg class="air" viewBox="0 0 100 53" preserveAspectRatio="none" aria-hidden="true"><path d="M0 53C20 0 75 -8 100 36" /></svg>
+      <dl class="entities" aria-label="Example sensors in Home Assistant">
+        <div><dt>Power Consumption</dt><dd class="num"><span data-flow-watts>640</span> W</dd></div>
+        <div><dt>Daily Energy</dt><dd class="num"><span data-flow-day>4.218</span> kWh</dd></div>
+        <div><dt>Measurement status</dt><dd>Measuring</dd></div>
+      </dl>
+    </div>
+
+    <ol class="steps">
+      {steps.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .flow { padding-block: clamp(5rem, 9vw, 8rem) clamp(4rem, 7vw, 6.5rem); overflow: clip; }
+  .intro { display: grid; gap: 0.875rem; }
+  .intro p { color: var(--ink-2); font-size: 1.125rem; max-width: 34rem; text-wrap: balance; }
+  .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; align-items: center; margin-top: 1rem; }
+  .scene { position: relative; }
+  /* The first 1000 of 3112 columns are the meter running off the page; the rest fills the column */
+  .wide { aspect-ratio: 3112 / 704; width: calc(100% * 3112 / 2112); margin-left: calc(-100% * 1000 / 2112); mask-image: linear-gradient(to right, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
+  @media (min-width: 112rem) { .wide { mask-image: linear-gradient(to right, transparent 2%, #000 20%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); } }
+  .scene.wide svg { left: calc(100% * 1000 / 3112); width: calc(100% * 2112 / 3112); }
+  .tall { display: none; aspect-ratio: 860 / 2000; }
+  .scene :global(img), .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .spark { fill: none; stroke: #fff3cf; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 7 200; stroke-dashoffset: 8; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--glow)); }
+  .stage[data-run] .spark { animation: run 0.55s 0.08s cubic-bezier(0.45, 0, 0.5, 1); }
+  @keyframes run { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -101; } }
+  .air { position: absolute; left: calc((100% - 14.5rem) * 0.83); width: calc(100% - (100% - 14.5rem) * 0.83 - 12.75rem); top: 0; height: 3.3rem; overflow: visible; }
+  .air path { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .stage[data-run] .air path { animation: hop 0.5s 0.62s linear; }
+  @keyframes hop { to { stroke-dashoffset: -32; } }
+  .entities { position: relative; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-lift); padding: 0.375rem 1.125rem; font-size: 0.875rem; }
+  .entities div { padding: 0.75rem 0; }
+  .entities div + div { border-top: 1px solid var(--line); }
+  dt { color: var(--ink-2); }
+  dd { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+  .steps { display: grid; grid-template-columns: 21fr 51fr 28fr 14.5rem; margin-top: 0.75rem; }
+  .steps li { padding-right: 1.75rem; }
+  .steps h3 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+  .steps p { margin-top: 0.375rem; max-width: 16rem; font-size: 0.9375rem; line-height: 1.6; color: var(--ink-2); }
+
+  @media (max-width: 63rem) {
+    .steps { grid-template-columns: repeat(2, 1fr); gap: 1.75rem 1rem; margin-top: 1.5rem; }
+    .stage { grid-template-columns: minmax(0, 1fr) 11.5rem; }
+    .air { left: calc((100% - 11.5rem) * 0.83); width: calc(100% - (100% - 11.5rem) * 0.83 - 9.5rem); height: 2.4rem; }
+    .entities { padding-inline: 0.875rem; }
+    .steps p { max-width: 21rem; }
+  }
+  @media (max-width: 47rem) {
+    .flow .wrap { display: grid; grid-template-columns: 1fr 1fr; }
+    .intro { grid-column: 1 / -1; }
+    .stage { display: contents; }
+    .wide, .air { display: none; }
+    .tall { display: block; grid-column: 1; grid-row: 2; width: 114%; margin: 1.5rem 0 0 -14%; align-self: start; mask-image: linear-gradient(to right, transparent, #000 8% 84%, transparent), linear-gradient(to bottom, transparent, #000 7% 93%, transparent); mask-composite: intersect; }
+    .steps { grid-column: 2; grid-row: 2; display: block; position: relative; margin-top: 1.5rem; }
+    .steps li { position: absolute; padding: 0 0 0 0.75rem; }
+    .steps li:nth-child(1) { top: 1%; } .steps li:nth-child(2) { top: 33%; } .steps li:nth-child(3) { top: 68%; }
+    .steps li:nth-child(4) { top: calc(100% + 1.75rem); left: -100%; width: 200%; padding: 0; }
+    .steps p { font-size: 0.9375rem; line-height: 1.5; }
+    .entities { grid-column: 1 / -1; margin-top: 7rem; font-size: 0.9375rem; }
+    .entities div { display: flex; justify-content: space-between; align-items: baseline; }
+  }
+  @media (prefers-reduced-motion: reduce) { .spark { stroke-dasharray: none; stroke: none; } }
+</style>
+
+<script>
+  import { isReduced, onPulse, watts } from '~/scripts/pulse';
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const w = stage.querySelector('[data-flow-watts]')!, d = stage.querySelector('[data-flow-day]')!;
+  let first = 0;
+  onPulse((p) => {
+    first ||= p.total;
+    const show = () => { w.textContent = watts(p.watts); d.textContent = (4.218 + (p.total - first) / 1000).toFixed(3); };
+    if (isReduced()) return show();
+    stage.removeAttribute('data-run');
+    void stage.offsetWidth;
+    stage.setAttribute('data-run', '');
+    setTimeout(show, 950); // the reading lands after the pulse has travelled
+  });
+</script>

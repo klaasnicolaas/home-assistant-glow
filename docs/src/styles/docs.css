@@ -1,0 +1,103 @@
+/* Starlight, wearing the Glow tokens */
+@layer utilities {
+  :root,
+  :root[data-theme='light'],
+  :root[data-theme='dark'] {
+    --sl-font: var(--font-sans);
+    --sl-font-mono: var(--font-mono);
+    --sl-color-white: var(--ink);
+    --sl-color-gray-1: var(--ink);
+    --sl-color-gray-2: var(--ink);
+    --sl-color-gray-3: var(--ink-2);
+    --sl-color-gray-4: var(--ink-3);
+    --sl-color-gray-5: var(--line-strong);
+    --sl-color-gray-6: var(--sunken);
+    --sl-color-gray-7: var(--sunken);
+    --sl-color-black: var(--paper);
+    --sl-color-bg: var(--paper);
+    --sl-color-bg-nav: var(--paper);
+    --sl-color-bg-sidebar: var(--paper);
+    --sl-color-bg-inline-code: var(--sunken);
+    --sl-color-hairline: var(--line);
+    --sl-color-hairline-light: var(--line);
+    --sl-color-hairline-shade: var(--line);
+    --sl-color-text: var(--ink);
+    --sl-color-text-accent: var(--blue);
+    --sl-color-text-invert: var(--on-blue);
+    --sl-color-accent-low: var(--blue-soft);
+    --sl-color-accent: var(--blue);
+    --sl-color-accent-high: var(--blue);
+    --sl-color-bg-accent: var(--blue);
+    --sl-color-orange-low: var(--glow-soft);
+    --sl-color-orange: var(--glow);
+    --sl-color-orange-high: var(--glow-ink);
+    --sl-color-blue-low: var(--blue-soft);
+    --sl-color-blue: var(--blue);
+    --sl-color-blue-high: var(--blue);
+    --sl-sidebar-width: 17rem;
+    --sl-content-width: 46rem;
+    --sl-nav-height: 4rem;
+    --sl-line-height: 1.7;
+    --sl-text-h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    --sl-text-h2: 1.625rem;
+    --sl-text-h3: 1.25rem;
+    --sl-text-h4: 1.0625rem;
+    --sl-shadow-sm: none;
+    --sl-shadow-md: var(--shadow-lift);
+  }
+
+  /* Reading text keeps a comfortable measure. Pictures, tables and side-by-side parts use the full width. */
+  @media (min-width: 88rem) { :root, :root[data-theme='light'], :root[data-theme='dark'] { --sl-content-width: 54rem; } }
+  @media (min-width: 104rem) { :root, :root[data-theme='light'], :root[data-theme='dark'] { --sl-content-width: 64rem; --sl-sidebar-width: 18.5rem; } }
+  .sl-markdown-content { container: doc / inline-size; --measure: 44rem; }
+  .sl-markdown-content > :is(p, ul, ol, .starlight-aside, .expressive-code, .sl-steps, .sl-link-card):not(.not-content) { max-width: var(--measure); }
+  .sl-markdown-content > p:first-child,
+  .sl-markdown-content > .split:first-child > .text > p:first-child { font-size: 1.1875rem; line-height: 1.6; color: var(--ink-2); }
+
+  h1, .sl-markdown-content :is(h2, h3, h4) { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.025em; }
+  .sl-markdown-content h3 { letter-spacing: -0.015em; }
+  .sl-markdown-content :is(h2) { margin-top: 2.75rem; }
+  .content-panel + .content-panel { border-top: 0 !important; padding-top: 0 !important; }
+  .content-panel:first-child { padding-block: 2.5rem 1.25rem; }
+  .sl-markdown-content img { border-radius: var(--radius-control); }
+  .sl-markdown-content a:not(.not-content *, .sl-link-card *) { color: var(--blue); text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+  .sl-markdown-content a:not(.not-content *):hover { text-decoration-color: currentColor; }
+
+  /* Tables sit on hairlines, without zebra stripes */
+  .sl-markdown-content table:not(.not-content *) { display: table; width: 100%; font-size: 0.9375rem; }
+  .sl-markdown-content :is(th, td):not(.not-content *) { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sl-markdown-content th:not(.not-content *) { font-weight: 600; color: var(--ink-2); font-size: 0.875rem; }
+
+  /* Sidebar: quiet, the current page is marked by a lit tick like the trace on the homepage */
+  .sidebar-pane { font-size: 0.9375rem; }
+  .sidebar-content .group-label .large, .sidebar-content .large { font-size: 0.9375rem !important; font-weight: 650 !important; color: var(--ink) !important; }
+  .sidebar-content a:not(.btn) { position: relative; padding-block: 0.3rem !important; color: var(--ink-2) !important; font-weight: 450 !important; border-radius: 6px; }
+  .sidebar-content a:not(.btn):hover { color: var(--ink) !important; background: var(--sunken); }
+  .sidebar-content a[aria-current='page'] { color: var(--ink) !important; font-weight: 620 !important; background: none !important; }
+  .sidebar-content a[aria-current='page']::before { content: ''; position: absolute; left: -0.5rem; top: 0.45rem; bottom: 0.45rem; width: 3px; border-radius: 2px; background: var(--glow); }
+  .sidebar-content ul ul li { border-inline-start: 0 !important; margin-inline-start: 0 !important; padding-inline-start: 0 !important; }
+  .sidebar-pane { border-inline-end-color: var(--line) !important; }
+
+  .right-sidebar { border-inline-start: 0 !important; font-size: 0.875rem; }
+  .right-sidebar h2 { font-size: 0.875rem !important; font-weight: 650; }
+  .right-sidebar a[aria-current='true'] { color: var(--ink) !important; font-weight: 600; }
+
+  site-search button[data-open-modal] { background: var(--sunken) !important; border: 1px solid transparent !important; border-radius: var(--radius-control) !important; }
+  site-search button[data-open-modal]:hover { border-color: var(--line-strong) !important; }
+
+  site-search dialog { background: var(--surface) !important; border: 1px solid var(--line-strong) !important; outline: 0; }
+  site-search { --pagefind-ui-primary: var(--blue); --pagefind-ui-background: var(--paper); --pagefind-ui-border: var(--line-strong); --sl-color-gray-6: var(--sunken); }
+
+  .starlight-aside { border: 0 !important; border-radius: var(--radius-control); padding: 0.875rem 1.125rem !important; }
+  .starlight-aside__title { font-size: 0.9375rem !important; font-weight: 650 !important; }
+  .starlight-aside--note, .starlight-aside--tip { background: var(--blue-soft) !important; }
+  .starlight-aside--tip .starlight-aside__title, .starlight-aside--note .starlight-aside__title { color: var(--blue) !important; }
+  .starlight-aside--caution { background: var(--glow-soft) !important; }
+  .starlight-aside--caution .starlight-aside__title { color: var(--glow-ink) !important; }
+
+  .sl-steps > li::before { background: var(--surface) !important; box-shadow: inset 0 0 0 1px var(--line-strong) !important; font-weight: 600; }
+  .pagination-links a, .sl-link-card { border-color: var(--line) !important; border-radius: var(--radius-control) !important; box-shadow: none !important; background: none; }
+  .pagination-links a:hover, .sl-link-card:hover { border-color: var(--ink-3) !important; background: var(--surface) !important; }
+  .pagination-links .link-title { font-size: 1.0625rem !important; font-weight: 600; }
+  .sl-menu-button { background: none !important; color: var(--ink) !important; box-shadow: none !important; border-radius: var(--radius-control) !important; width: 2.5rem !important; height: 2.5rem !important; }
+}
