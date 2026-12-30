@@ -33,6 +33,11 @@ sensor:
   - platform: wifi_signal
     name: 'WiFi Signal'
     update_interval: 120s
+  - platform: uptime
+    type: timestamp
+    name: 'Last boot'
+    time_id: homeassistant_time
+    disabled_by_default: true
 
 # Enable time component to reset energy at midnight
 # https://esphome.io/components/time/homeassistant.html
