@@ -5,7 +5,7 @@ esphome:
 host:
 
 packages:
-  meter: !include ../components/pulse_meter.yaml
+  meter: !include ../../components/pulse_meter.yaml
 
 substitutions:
   pulse_pin:

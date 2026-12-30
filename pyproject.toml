@@ -1,0 +1,12 @@
+[dependency-groups]
+test = [
+    "aioesphomeapi==46.34.0",
+    "esphome==2026.12.3",
+    "ninja==1.13.2",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
+
+[tool.pytest]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

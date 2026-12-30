@@ -4,7 +4,7 @@ Use a Python 3.14 virtual environment on Linux with a C++ compiler (e.g. g++).
 From the repository root, install the dependencies once and run pytest.
 
 ```sh
-python -m pip install -r tests/requirements.txt
+python -m pip install --group test
 pytest
 ```
 
@@ -12,9 +12,10 @@ Run a single case with `pytest -k restart` or `pytest -k resume`.
 
 ## How the tests work
 
-The session fixture compiles `host.yaml` once with the production pulse meter
-package. Each test starts its own ESPHome process with fresh preferences.
-Only the restart test reuses its directory for a second boot.
+The session fixture in `conftest.py` compiles `fixtures/glow.yaml` once with the
+production pulse meter package. Each test starts its own ESPHome process
+with fresh preferences. Only the restart test reuses them for a second boot.
+The scenarios in `test_energy.py` use `glow.py` to interact with the host.
 
 The host listens on a dynamically selected TCP port with a random encryption
 key per session. The pytest client connects to 127.0.0.1 using aioesphomeapi.
