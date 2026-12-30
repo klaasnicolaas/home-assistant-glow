@@ -82,6 +82,11 @@ globals:
     type: time_t
     initial_value: '0'
 
+  # Activity follows accepted pulses, even before a power reading is available.
+  - id: pulse_active
+    type: bool
+    initial_value: 'false'
+
 interval:
   # Roll over even if the meter is quiet, and pick up the first valid clock.
   - interval: 1s
@@ -140,6 +145,7 @@ script:
             previous = reading;
             if (delta > 0) {
               const double increment = delta / id(select_pulse_rate).state;
+              id(pulse_active) = true;
               id(accepted_pulses) += static_cast<uint32_t>(delta);
               if (now.is_valid()) id(last_pulse_time) = now.timestamp;
               total += increment;
@@ -173,6 +179,10 @@ sensor:
     icon: mdi:flash-outline
     accuracy_decimals: 0
     pin: ${pulse_pin}
+    # ESPHome publishes zero once when the configured timeout expires.
+    on_raw_value:
+      - lambda: |-
+          if (x == 0) id(pulse_active) = false;
     filters:
       # multiply value = (60 / imp value) * 1000
       # - multiply: 60
@@ -226,6 +236,21 @@ sensor:
     update_interval: never
 
 text_sensor:
+  - platform: template
+    id: measurement_status
+    name: 'Measurement status'
+    entity_category: diagnostic
+    update_interval: 1s
+    lambda: |-
+      const char *status = "Waiting for pulses";
+      if (id(pulse_active)) {
+        status = "Measuring";
+      } else if (id(accepted_pulses) > 0) {
+        status = "No recent pulses";
+      }
+      if (id(measurement_status).state == status) return {};
+      return std::string(status);
+
   - platform: template
     id: last_pulse
     name: 'Last pulse'
