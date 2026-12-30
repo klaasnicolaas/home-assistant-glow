@@ -1,0 +1,47 @@
+<div class="comparison" data-comparison>
+  <h2>Compare meter flashes with Glow</h2>
+  <div data-begin>
+    <p>Centre the sensor over the light marked <b>imp/kWh</b>. Count flashes on the meter itself, even if your Glow has a status light.</p>
+    <p>In Home Assistant, open your Glow and find <b>Pulses since boot</b>. On firmware 6.0.0 or later you can <a class="link" href="/docs/configuration/pulse-diagnostics/#turn-on-the-counter" target="_blank" rel="noopener">enable the counter</a> under disabled entities.</p>
+    <form data-start-count>
+      <label>Starting counter value<input name="baseline" type="number" inputmode="numeric" min="0" max="9007199254740991" required /></label>
+      <button class="btn btn-quiet">Start check</button>
+    </form>
+  </div>
+  <div data-counting hidden>
+    <p tabindex="-1" data-instruction>Count at least 10 meter flashes. Wait five more seconds for Glow to update. Keep counting until you read <b>Pulses since boot</b> again.</p>
+    <form data-compare>
+      <label>Meter flashes<input name="flashes" type="number" inputmode="numeric" min="0" max="9007199254740991" required /></label>
+      <label>Ending counter value<input name="ending" type="number" inputmode="numeric" min="0" max="9007199254740991" required /></label>
+      <button class="btn btn-primary">Compare</button>
+    </form>
+    <button class="link" type="button" data-interrupted>Glow disconnected or restarted</button>
+  </div>
+  <div data-feedback tabindex="-1" aria-live="polite" hidden>
+    <p data-tally></p>
+    <p data-verdict></p>
+    <button class="btn btn-primary" type="button" data-agree hidden>Yes</button>
+    <button class="link" type="button" data-retry>Try again</button>
+  </div>
+  <details>
+    <summary>Help me fix this</summary>
+    <p>Too few pulses? Move the sensor a few millimetres and secure it over the light. Too many? Shield it from daylight and nearby lights. Try again before changing any settings.</p>
+    <p>If the difference persists, check the <a class="link" href="/docs/configuration/internal-filter/">internal filter</a>. Changing the pulse rate cannot fix a count mismatch.</p>
+  </details>
+  <button class="link" type="button" data-skip>Try later</button>
+</div>
+
+<style>
+  .comparison { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  h2 { font-size: 1.0625rem; font-weight: 650; }
+  p { color: var(--ink-2); margin-top: 0.625rem; max-width: 65ch; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-top: 1rem; }
+  label { display: grid; flex: 1 1 10rem; gap: 0.375rem; font-size: 0.9375rem; font-weight: 600; }
+  input { min-width: 0; width: 100%; height: 2.875rem; padding-inline: 0.75rem; font-size: 1rem; font-variant-numeric: tabular-nums; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-control); }
+  button.link, summary { cursor: pointer; color: var(--blue); font-weight: 600; margin-top: 1rem; }
+  button.link { border: 0; background: none; padding: 0; }
+  [data-agree] { margin: 1rem 1rem 0 0; }
+  [data-tally] { color: var(--ink); font-weight: 650; }
+  [tabindex] { scroll-margin-block: 1rem 6rem; }
+  [hidden] { display: none; }
+</style>
