@@ -22,6 +22,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'configuration/pulse_rate',
         'configuration/internal_filter',
+        'configuration/pulse_diagnostics',
         'configuration/rename',
         'configuration/energy_dashboard',
       ],
