@@ -163,7 +163,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   /* Progress, drawn like the trace on the home page: one mark per step on a wire */
   .trace { padding-top: 0.5rem; }
-  .trace ol { display: grid; grid-auto-flow: column; justify-content: space-between; max-width: 33rem; border-bottom: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 1.75rem / 100% 1px no-repeat; }
+  .trace ol { display: grid; grid-auto-flow: column; justify-content: space-between; border-bottom: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 1.75rem / 100% 1px no-repeat; }
   .trace a { display: grid; justify-items: start; color: var(--ink-3); font-size: 0.875rem; text-decoration: none; }
   .trace i { align-self: end; width: 2px; height: 0.625rem; margin-top: 1.125rem; border-radius: 1px; background: var(--line-strong); transform-origin: bottom; transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), margin 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.35s; }
   .trace span { padding-top: 0.375rem; } .trace a:hover { color: var(--ink); }
@@ -171,7 +171,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .trace a[aria-current] i { width: 4px; height: 1.75rem; margin-top: 0; background: var(--glow); } .trace a[aria-current] { color: var(--ink); font-weight: 650; }
   .trace p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  .work { padding-block: clamp(1.75rem, 5vh, 4rem) 1.75rem; } .work > * { max-width: 33rem; }
+  .work { padding-block: clamp(1.75rem, 5vh, 4rem) 1.75rem; }
   section:focus { outline: none; } section[hidden] { display: none; }
   .setup[data-dir] section { animation: step 0.36s cubic-bezier(0.2, 0.7, 0.2, 1); } @keyframes step { from { opacity: 0; translate: calc(var(--dir, 1) * 1.25rem) 0; } } .setup[data-dir='back'] { --dir: -1; }
   h1 { font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.625rem); line-height: 1.12; letter-spacing: -0.035em; }
@@ -223,10 +223,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; padding: 1.125rem 0; border-block: 1px solid var(--line-strong); } .summary dt { font-size: 0.875rem; color: var(--ink-2); } .summary dd { font-weight: 650; }
   .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
 
-  .move { position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; max-width: 33rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
+  .move { position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
 
   @media (width > 60rem) {
-    .setup { --pad: max(2rem, (100% - 33rem) / 2); }
+    .setup {
+      --pad: max(3.5vw, (100% - 58rem) / 2);
+      grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+    }
+    .work { container-type: inline-size; }
+    .lead, .result p, .tasks p { max-width: 68ch; }
     .work:has([data-panel="start"]:not([hidden])) { grid-row: 3; align-self: center; padding-bottom: 4.5rem; }
     .trace ol { display: flex; }
     .trace li { flex: 1; }
@@ -235,6 +240,16 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     .trace li:first-child a { justify-items: start; }
     .trace li:last-child a { justify-items: end; }
     h1 { font-size: clamp(2rem, 2.6vw, 2.5rem); }
+  }
+
+  @container (min-width: 35rem) {
+    .routes, [data-meter] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .choices { gap: 0.75rem; margin-top: clamp(1.25rem, 5vh - 1rem, 1.75rem); }
+    .routes button { grid-template-rows: auto 1fr; }
+    [data-meter] { grid-auto-rows: 1fr; }
+    [data-meter] b { text-wrap: balance; }
+    [data-board], [data-status] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :is([data-board], [data-status]) label { gap: 0.625rem; padding: 1rem 0.75rem; }
   }
 
   /* Keep the browser as the scroll container so the wheel works over either column. */
@@ -250,7 +265,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   @media (max-width: 60rem) {
     .setup { grid-template: auto auto auto 1fr auto / minmax(0, 1fr); } .setup > :global(.stage) { grid-column: 1; grid-row: 3; }
     .top { height: 4rem; } .tools { position: static; background: none; padding: 0; margin-left: auto; margin-right: -0.5rem; }
-    .trace { display: flex; align-items: end; gap: 1.25rem; padding-block: 0 1rem; } .trace ol { flex: 1; max-width: none; padding-bottom: 1px; } .trace li:first-child span, .trace span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .trace { display: flex; align-items: end; gap: 1.25rem; padding-block: 0 1rem; } .trace ol { flex: 1; padding-bottom: 1px; } .trace li:first-child span, .trace span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .trace a { min-width: 2rem; } .trace li:last-child a { min-width: 0; } .trace p { position: static; width: auto; height: auto; clip-path: none; font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; line-height: 1; }
     .work { padding-top: 1.75rem; } .work > *, .move > div { max-width: 40rem; margin-inline: auto; } 
     section { scroll-margin-top: 1rem; }
