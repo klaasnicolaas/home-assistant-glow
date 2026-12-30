@@ -1,0 +1,46 @@
+---
+import Render from './Render.astro';
+import { shops, type Offer } from '~/data/shops';
+const parts: { img?: string; w?: number; name: string; note: string; more?: [string, string]; offers?: Offer[] }[] = [
+  { img: 'part-board', w: 104, name: 'ESP32 board', note: 'Recommended. An ESP32-C3 or ESP8266 works too. You need one.', offers: shops.board },
+  { img: 'part-sensor', w: 148, name: 'LM393 photodiode board', note: 'Choose the version with a photodiode. Similar boards are sold with an LDR, a light-dependent resistor.', offers: shops.sensor },
+  { img: 'part-wires', w: 148, name: 'Jumper wires', note: 'Dupont, female to female. Three for the sensor, four more for the status light.', offers: shops.wires },
+  { img: 'part-led', w: 140, name: 'RGB LED, optional', note: '5 mm, common cathode. Flashes red on every pulse and blue while there is no Wi-Fi.', offers: shops.led },
+  { img: 'part-sensorcase', w: 88, name: 'Printed case, optional', note: 'The files are free. No printer? Use a printing service.', more: ['See the cases', '/docs/hardware/cases/'] },
+  { name: 'USB cable and charger', note: 'To install the firmware and to power Glow. The cable must also carry data.' },
+  { name: 'Expansion board, optional', note: 'Holds an ESP32 board and makes it easier to try things out.', offers: shops.expansion },
+];
+---
+
+<ul class="parts not-content">
+  {parts.map((p) => (
+    <li>
+      <div class="pic">{p.img && <Render name={p.img} alt="" width={p.w} />}</div>
+      <div><h3>{p.name}</h3><p>{p.note}</p></div>
+      <div class="buy">
+        {p.more && <a class="link" href={p.more[1]}>{p.more[0]}</a>}
+        {p.offers?.map((o) => (
+          <p>{o.model && <b>{o.model}</b>}{o.links.map(([shop, url]) => <a class="link" href={url} rel="sponsored noopener">{shop}</a>)}</p>
+        ))}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .parts { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem 1.25rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+  .pic { display: grid; place-items: center; }
+  h3 { margin: 0; font-size: 1.0625rem; font-weight: 650; }
+  li > div > p { margin: 0.125rem 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--ink-2); }
+  .buy { grid-column: 2; font-size: 0.9375rem; }
+  .buy p { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
+  .buy b { flex: 0 0 100%; font-weight: 600; color: var(--ink); }
+  li:not(:has(.pic *)) .pic { display: none; }
+  li:not(:has(.pic *)) { grid-template-columns: minmax(0, 1fr); } li:not(:has(.pic *)) .buy { grid-column: 1; }
+  @container doc (min-width: 46rem) {
+    .buy b { flex-basis: 4.5rem; }
+    li, li:not(:has(.pic *)) { grid-template-columns: 9.5rem minmax(0, 1fr) 22.5rem; gap: 1.5rem; }
+    .buy, li:not(:has(.pic *)) .buy { grid-column: 3; } li:not(:has(.pic *)) .pic { display: block; }
+  }
+</style>

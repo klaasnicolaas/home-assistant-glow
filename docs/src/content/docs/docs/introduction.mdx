@@ -4,19 +4,30 @@ description: What Home Assistant Glow is, how it works and whether it fits your 
 sidebar:
   order: 1
 ---
+import Split from '~/components/docs/Split.astro';
+import Render from '~/components/docs/Render.astro';
 import { Image } from 'astro:assets';
-import { LinkCard } from '@astrojs/starlight/components';
 import photo from '~/assets/img/real-glow.jpg';
+
+<Split>
 
 Home Assistant Glow reads an electricity meter that has no data port. Many meters have a small light that blinks as you use energy. Glow places a light sensor over it, counts the flashes and passes the result to [Home Assistant](https://www.home-assistant.io) through [ESPHome](https://esphome.io).
 
 You build it yourself from a microcontroller, a sensor board and a few wires. A [3D-printed case](/docs/hardware/cases/) hides it neatly in your meter cupboard.
 
+<Fragment slot="visual">
 <Image src={photo} alt="A finished Glow in yellow printed cases on a Kamstrup meter" />
+</Fragment>
+</Split>
 
 ## Will it work with my meter?
 
+<Split>
+
 Look for a light on the front of the meter with a number and **imp/kWh** next to it, for example `1000 imp/kWh`. Write the number down. You need it when you [set the pulse rate](/docs/configuration/pulse-rate/).
+
+<Fragment slot="visual"><Render name="macro" alt="The light on a meter, next to the text 1000 imp/kWh" /></Fragment>
+</Split>
 
 Three things to know before you order parts:
 
@@ -36,7 +47,3 @@ Three things to know before you order parts:
 ## Where it comes from
 
 Klaas Schoute started Glow in 2021 during an internship at [Nabu Casa](https://www.nabucasa.com), while working on energy management for Home Assistant. Home Assistant 2021.8 introduced the Energy dashboard, but not everyone has a smart meter with a P1 port to feed it.
-
-## Next step
-
-<LinkCard title="Build your Glow" href="/docs/getting-started/" description="From parts to your first reading." />

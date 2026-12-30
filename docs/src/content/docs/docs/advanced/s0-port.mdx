@@ -4,6 +4,7 @@ description: "Connect Glow to the S0 pulse output of a meter without a flashing 
 sidebar:
   order: 3
 ---
+import S0Diagram from '~/components/docs/S0Diagram.astro';
 
 Some meters have no visible light, but two terminals marked **S0**. The meter briefly connects them for every pulse. Glow can count those pulses instead, without the photodiode sensor.
 
@@ -21,11 +22,7 @@ With a long cable, choose 4.7 kΩ. It is less sensitive to interference.
 
 ## Connect the wires
 
-| From | ESP32 | ESP32-C3 | ESP8266 |
-| --- | --- | --- | --- |
-| S0+ | GPIO26 | GPIO10 | GPIO13 |
-| S0- | GND | GND | GND |
-| Resistor | between GPIO26 and 3V3 | between GPIO10 and 3V3 | between GPIO13 and 3V3 |
+<S0Diagram />
 
 The meter can only pull the signal down. The resistor pulls it back up after each pulse.
 

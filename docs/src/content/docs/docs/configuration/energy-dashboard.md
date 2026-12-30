@@ -41,6 +41,6 @@ Glow continues from there. **Daily Energy** does not change. If you use **Total 
 
 ## Restarts and power cuts
 
-Glow saves both readings about once a minute and continues from the last saved value. After a power cut you can miss up to a minute of readings, plus the energy used while Glow was off.
+From version 6.0.0, Glow saves both readings about once a minute and continues from the last saved value. After a power cut you can miss up to a minute of readings, plus the energy used while Glow was off.
 
 **Daily Energy** needs the time from Home Assistant. Until Glow has it, the daily reading waits. Flashes in the meantime are added once the time is known.

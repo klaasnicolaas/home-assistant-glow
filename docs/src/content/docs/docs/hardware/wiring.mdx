@@ -4,6 +4,8 @@ description: Connect the photodiode sensor and the status light to an ESP32, ESP
 sidebar:
   order: 2
 ---
+import Split from '~/components/docs/Split.astro';
+import Render from '~/components/docs/Render.astro';
 import WiringDiagram from '~/components/WiringDiagram.astro';
 import PinTable from '~/components/PinTable.astro';
 import { LinkCard, Steps } from '@astrojs/starlight/components';
@@ -33,12 +35,17 @@ The status light needs a common cathode, so its longest leg goes to **GND**. It 
 
 ## Place the sensor
 
+<Split>
+
 <Steps>
 1. Power Glow with the USB cable. A light on the sensor board shows that it has power.
 2. Hold the black bulb over the light on your meter.
 3. Turn the small screw on the blue block until the second light on the sensor board follows the meter. It should go on and off with every flash.
 4. Fix the sensor in place. No daylight should reach the bulb.
 </Steps>
+
+<Fragment slot="visual"><Render name="part-sensor" alt="The sensor board, with the black bulb at the front and the screw on the blue block" /></Fragment>
+</Split>
 
 Not sure that Glow sees every flash? [Compare the counts](/docs/configuration/pulse-diagnostics/#compare-the-counts). If the light on the sensor board never changes, see [Glow does not see any pulses](/faq/wrong-soldered-diode/).
 

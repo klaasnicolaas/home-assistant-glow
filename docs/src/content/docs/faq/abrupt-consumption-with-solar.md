@@ -15,7 +15,7 @@ There is no setting that solves this. If your meter has a [P1 port or another da
 
 ## Daily Energy jumps after a period of zero
 
-This happened in version 5.0.0 and older. Those versions calculated **Daily Energy** from the power, and got it wrong after a long time without flashes. Newer versions count the flashes themselves. [Update Glow](/docs/advanced/firmware-updates/) to solve it.
+This is solved in version 6.0.0. Older versions calculated **Daily Energy** from the power, and got it wrong after a long time without flashes. Glow now counts the flashes themselves. [Update to 6.0.0 or newer](/docs/advanced/firmware-updates/).
 
 If you made [your own configuration](/docs/advanced/firmware-changes/) and added `method: left` to `sensor_total_daily_energy`, remove that line before you update. The option no longer exists, and ESPHome stops with an error.
 

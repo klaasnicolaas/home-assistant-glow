@@ -9,7 +9,7 @@ Readings look too high or too low? Count the flashes yourself and compare. That 
 
 ## Turn on the counter
 
-The counter is off by default.
+You need version 6.0.0 or newer. The counter is off by default.
 
 1. Open [Settings > Devices & services > ESPHome](https://my.home-assistant.io/redirect/integration/?domain=esphome) and select your Glow.
 2. Select the link with the number of disabled entities.

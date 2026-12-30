@@ -4,8 +4,11 @@ description: "Stop Glow from counting flashes that are not there."
 sidebar:
   order: 2
 ---
+import Facts from '~/components/docs/Facts.astro';
 
 Electrical noise or a reflection can look like an extra flash. The internal filter blocks those: after each pulse, Glow ignores new pulses for a very short time. By default that is `1000` µs, one thousandth of a second.
+
+<Facts items={[['Default', '1000 µs'], ['For a home', 'Up to 10000 µs'], ['In Home Assistant', 'Internal Filter']]} />
 
 Change it only if Glow counts too much. First [compare the counts](/docs/configuration/pulse-diagnostics/) and shield the sensor from other light.
 

@@ -10,13 +10,14 @@ const groups = [
 ---
 
 {groups.map(([title, items]) => (
-  <>
+  <section class="group">
     <h2 id={title.toLowerCase().replace(/ /g, '-')}>{title}</h2>
     <ul class="faq not-content">{items.map((d) => <li><a href={`/${d.id}/`}><b>{d.data.title}</b>{d.data.description && d.data.description !== d.data.title && <span>{d.data.description}</span>}</a></li>)}</ul>
-  </>
+  </section>
 ))}
 
 <style>
+  @container doc (min-width: 46rem) { .group { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; margin-top: 3rem; } .group h2 { margin: 0.75rem 0 0; font-size: 1.25rem; } }
   h2 { margin-bottom: 1rem; }
   .faq { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
   li { border-bottom: 1px solid var(--line); }

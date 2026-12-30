@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+**Measurement status** on the device page says **Waiting for pulses**, but your meter does flash. Do you not see that status? Then [update Glow](/docs/advanced/firmware-updates/) to version 6.0.0 or newer.
+
 Work through these checks from top to bottom. The easiest ones come first.
 
 ## 1. Look at the sensor board

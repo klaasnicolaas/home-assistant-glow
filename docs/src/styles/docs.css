@@ -35,7 +35,7 @@
     --sl-color-blue: var(--blue);
     --sl-color-blue-high: var(--blue);
     --sl-sidebar-width: 17rem;
-    --sl-content-width: 45rem;
+    --sl-content-width: 46rem;
     --sl-nav-height: 4rem;
     --sl-line-height: 1.7;
     --sl-text-h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
@@ -45,6 +45,14 @@
     --sl-shadow-sm: none;
     --sl-shadow-md: var(--shadow-lift);
   }
+
+  /* Reading text keeps a comfortable measure. Pictures, tables and side-by-side parts use the full width. */
+  @media (min-width: 88rem) { :root, :root[data-theme='light'], :root[data-theme='dark'] { --sl-content-width: 54rem; } }
+  @media (min-width: 104rem) { :root, :root[data-theme='light'], :root[data-theme='dark'] { --sl-content-width: 64rem; --sl-sidebar-width: 18.5rem; } }
+  .sl-markdown-content { container: doc / inline-size; --measure: 44rem; }
+  .sl-markdown-content > :is(p, ul, ol, .starlight-aside, .expressive-code, .sl-steps, .sl-link-card):not(.not-content) { max-width: var(--measure); }
+  .sl-markdown-content > p:first-child,
+  .sl-markdown-content > .split:first-child > .text > p:first-child { font-size: 1.1875rem; line-height: 1.6; color: var(--ink-2); }
 
   h1, .sl-markdown-content :is(h2, h3, h4) { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.025em; }
   .sl-markdown-content h3 { letter-spacing: -0.015em; }
