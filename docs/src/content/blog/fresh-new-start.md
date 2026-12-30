@@ -1,6 +1,8 @@
 ---
 title: "Let's do a fresh new start!"
 date: 2024-01-11
+author: Klaas Schoute
+tags: [glow, new, update]
 ---
 
 The Home Assistant Glow 🌟 has been around for almost 2.5 years now (Jul 28, 2021) and still there is a lot of interest in the project 🙏🏻 (as can be seen from the number of repository stars).

@@ -13,6 +13,7 @@ const { Content } = await render(post);
     <a class="link" href="/blog/">All posts</a>
     <h1 class="display text-h1">{post.data.title}</h1>
     <time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+    <p>{post.data.author} · {post.data.tags.map((tag) => <a class="link tag" href={`/blog/tags/${tag}/`}>#{tag}</a>)}</p>
     <div class="prose"><Content /></div>
   </article>
 </Site>
@@ -20,6 +21,7 @@ const { Content } = await render(post);
 <style is:global>
   article.wrap { max-width: 50rem; padding-block: 3.5rem 6rem; }
   article h1 { margin-top: 1.5rem; } article time { display: block; margin-top: 1rem; color: var(--ink-3); }
+  .tag { margin-right: 0.5rem; }
   .prose { margin-top: 2.5rem; line-height: 1.7; }
   .prose > * + * { margin-top: 1.125rem; }
   .prose h2 { margin-top: 2.75rem; font: 650 1.625rem/1.25 var(--font-display); letter-spacing: -0.025em; }

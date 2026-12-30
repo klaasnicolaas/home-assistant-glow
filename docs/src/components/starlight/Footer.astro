@@ -17,3 +17,20 @@ import { repo } from '~/data/links';
   .meta :global(a) { color: var(--ink-2); text-decoration: none; }
   .meta :global(a:hover) { color: var(--ink); }
 </style>
+
+<script>
+  import headings from '~/data/headings.json';
+
+  // These pages kept their URL but some sections moved or changed name.
+  const aliases = headings[location.pathname as keyof typeof headings];
+  if (aliases) {
+    const restoreHeading = () => {
+      const key = location.hash.slice(1);
+      if (!Object.hasOwn(aliases, key)) return;
+      const target = (aliases as Record<string, string>)[key]!;
+      location.replace(target.startsWith('/') ? target : '#' + target);
+    };
+    restoreHeading();
+    window.addEventListener('hashchange', restoreHeading);
+  }
+</script>

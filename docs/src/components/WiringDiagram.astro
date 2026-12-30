@@ -28,7 +28,7 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
       {boards.map((b) => <button type="button" role="radio" aria-checked={b.id === board ? 'true' : 'false'} tabindex={b.id === board ? 0 : -1} data-pick={b.id}>{b.name}</button>)}
     </div>
   )}
-  <svg viewBox="0 0 760 440" role="img" aria-label="Wiring diagram. The sensor's VCC, DO and GND pins and the status light's pins connect to the board as listed in the table.">
+  <svg viewBox="0 0 760 440" role="img" aria-label="Wiring diagram. The sensor's VCC, DO and GND pins and the status light's RGB pins (each through its own resistor) connect to the board as listed in the table.">
     <g class="board">
       <rect x="40" y="30" width="210" height="380" rx="10" />
       <rect class="can" x="75" y="62" width="100" height="112" rx="4" />
@@ -40,6 +40,9 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
       <g class:list={['wire', w.color, i >= S.length && 'for-led']} data-wire={i < S.length ? w.k : `led-${w.k}`}>
         <path class="case" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
         <path class="core" pathLength="1" d={`M250 ${w.y}H${i < S.length ? 500 : 536}`} />
+        {i >= S.length && w.at !== 'GND' && (
+          <rect class="resistor" x="366" y={w.y - 10} width="54" height="20" />
+        )}
         <circle cx="250" cy={w.y} r="6" />
         <text class="pin" x="236" y={w.y + 5} text-anchor="end" data-pin={w.at}>{label(w.at)}</text>
       </g>
@@ -72,6 +75,8 @@ const label = (at: string) => (at in current.pins ? current.pins[at as keyof typ
   .board rect { fill: #1a222b; } :global(:root[data-theme='dark']) .board > rect:first-child { fill: #05090f; stroke: var(--line-strong); } .board .can { fill: #c5cad0; } .board .usb { fill: #9aa3ad; } .ant { fill: none; stroke: #c79f45; stroke-width: 2.5; }
   .name { font-size: 17px; font-weight: 700; fill: #3b444d; }
   .pin { font-size: 15px; font-weight: 600; fill: #eef2f6; }
+  .resistor { fill: var(--surface); stroke: var(--w); stroke-width: 3; }
+  [data-build] .wire[data-state='todo'] .resistor { visibility: hidden; }
   .wire circle { fill: #d9b457; stroke: #1a222b; stroke-width: 2; }
   .wire path { fill: none; stroke-linecap: round; transition: stroke-width 0.16s; }
   .case { stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 7.5; } .core { stroke-width: 5; stroke: var(--w); }

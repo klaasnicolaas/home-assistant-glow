@@ -1,6 +1,8 @@
 ---
 title: "Release 5.0.0"
 date: 2026-06-08
+author: Klaas Schoute
+tags: [glow, release, update]
 ---
 
 Version 5.0.0 of the Home Assistant Glow is here 🌟! This major release brings a configurable internal filter to reduce ghost pulse detections, alongside a **breaking change**: all entity names have been cleaned up to follow the modern ESPHome naming convention.

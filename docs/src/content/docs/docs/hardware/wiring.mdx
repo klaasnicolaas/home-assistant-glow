@@ -31,7 +31,9 @@ Boards with the same name can have their pins in a different order. Follow the t
 
 <PinTable />
 
-The status light needs a common cathode, so its longest leg goes to **GND**. It flashes red for every pulse and blue while Glow has no Wi-Fi.
+Use a common-cathode RGB LED. Connect the common cathode to **GND**. Put a separate current-limiting resistor in series with each colour pin (R, G and B). Choose the resistors for the LED’s forward voltage and rated current at 3.3 V, within the output limits of your board. Check the LED datasheet for the pin order.
+
+The status light is optional. It flashes red for every pulse and blue while Glow has no Wi-Fi.
 
 ## Place the sensor
 

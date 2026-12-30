@@ -1,6 +1,8 @@
 ---
 title: "Release 4.3.0"
 date: 2026-01-18
+author: Klaas Schoute
+tags: [glow, release, update]
 ---
 
 I'm excited to announce the release of version 4.3.0 of the Home Assistant Glow 🌟. This release brings support for the ESP32-C3 board, enhanced ESP32 configurations, comprehensive documentation improvements, and a refined development workflow with linting.

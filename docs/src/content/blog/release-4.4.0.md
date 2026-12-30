@@ -1,6 +1,8 @@
 ---
 title: "Release 4.4.0"
 date: 2026-02-18
+author: Klaas Schoute
+tags: [glow, release, update]
 ---
 
 Version 4.4.0 of the Home Assistant Glow is here 🌟! The highlight of this release is the **Glow Basic** variant, a firmware for setups without LED hardware, alongside improved GitHub Actions workflows and a refreshed documentation experience.

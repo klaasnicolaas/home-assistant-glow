@@ -9,7 +9,7 @@ import Stage from '~/components/setup/Stage.astro';
 import { boards } from '~/data/boards';
 
 const steps = [['meter', 'Meter'], ['board', 'Parts'], ['wiring', 'Wiring'], ['firmware', 'Firmware'], ['homeassistant', 'Connect'], ['pulses', 'Place']] as const;
-const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND', 'GND', 'GND', 'black'], ['led-Red', 'Red leg', 'R', 'red'], ['led-GND', 'Longest leg', 'GND', 'black'], ['led-Green', 'Green leg', 'G', 'green'], ['led-Blue', 'Blue leg', 'B', 'blue']] as const;
+const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND', 'GND', 'GND', 'black'], ['led-Red', 'Red via resistor', 'R', 'red'], ['led-GND', 'Longest leg', 'GND', 'black'], ['led-Green', 'Green via resistor', 'G', 'green'], ['led-Blue', 'Blue via resistor', 'B', 'blue']] as const;
 ---
 
 <Site title="Guided setup | Home Assistant Glow" description="Build and connect your Home Assistant Glow, one step at a time." bare>
@@ -40,7 +40,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           <div class="result" data-for="led" hidden>
             <h2>That is the light Glow reads.</h2>
             <p class="inline"><label for="imp">Number printed next to it</label> <span><input id="imp" type="number" inputmode="numeric" min="10" max="10000" step="10" value="1000" aria-describedby="imp-error" /> imp/kWh</span></p>
-            <p class="err" id="imp-error" data-imp-error hidden>Glow accepts a number from 10 to 10,000.</p>
+            <p class="err" id="imp-error" data-imp-error hidden>Enter a multiple of 10 between 10 and 10,000.</p>
             <details class="more"><summary>See how much power you use right now</summary><div class="taptry"><TapReader /></div></details>
           </div>
           <div class="result" data-for="s0" hidden><h2>Possible, with some extra wiring.</h2><p>Glow can count S0 pulses if you add a resistor and change a setting. The rest of this guide is about the light, so follow the S0 page instead.</p><a class="btn btn-primary" href="/docs/advanced/s0-port/">Use an S0 port</a></div>
@@ -56,8 +56,8 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           {boards.map((b, i) => <label><input type="radio" name="board" value={b.id} checked={i === 0} /><span><b>{b.name}</b>{b.note}</span></label>)}
         </fieldset>
         <fieldset class="choices two" data-led><legend>Add a status light?</legend>
-          <label><input type="radio" name="led" value="on" checked /><span><b>Yes</b>Blinks red with every pulse.</span></label>
-          <label><input type="radio" name="led" value="off" /><span><b>No</b>Saves you four wires.</span></label>
+          <label><input type="radio" name="led" value="on" checked /><span><b>Yes</b>Use a common-cathode RGB LED and three series resistors.</span></label>
+          <label><input type="radio" name="led" value="off" /><span><b>No</b>Use the sensor on its own.</span></label>
         </fieldset>
         <p class="after">Still have to buy something? See the <a class="link" href="/docs/hardware/parts/">parts list</a>.</p>
       </section>
@@ -78,9 +78,9 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
         <h1 class="display">Bring the board to life</h1>
         <p class="lead">Your browser installs the firmware. There is nothing to download.</p>
         <ol class="tasks">
-          <li><h2>Plug the board into your computer</h2><p>Use a USB cable that can also copy files.</p></li>
+          <li><h2>Connect the board over USB</h2><p>Use a USB cable that can also copy files.</p></li>
           <li><h2>Install the firmware</h2><p data-which></p><Installer setup />
-            <p class="hand" data-handoff hidden><button type="button" class="btn btn-quiet" data-copy>Copy a link for your computer</button><span role="status" data-copied>It opens at this step, with your answers.</span></p></li>
+            <p class="hand" data-handoff hidden><button type="button" class="btn btn-quiet" data-copy>Copy a link for your computer</button><span role="status" data-copied>It opens at this step with your answers.</span></p></li>
           <li><h2>Join your Wi‑Fi</h2><p>When it asks, pick your network and enter the password. Glow needs a 2.4 GHz network.</p></li>
         </ol>
         <details class="more"><summary>It does not work</summary><ul class="links"><li><a class="link" href="/faq/spinning-connecting/">The board is not in the list, or connecting never finishes</a></li><li><a class="link" href="/faq/failed-download-manifest/">The firmware cannot be downloaded</a></li><li><a class="link" href="/faq/change-wifi/">Set up the Wi‑Fi from your phone instead</a></li></ul></details>
@@ -91,7 +91,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
         <p class="lead">Home Assistant finds Glow by itself when both are on the same network.</p>
         <ol class="tasks">
           <li><h2>Open your devices</h2><p>In Home Assistant, go to <b>Settings</b>, then <b>Devices &amp; services</b>.</p><a class="btn btn-quiet" href="https://my.home-assistant.io/redirect/integrations/" target="_blank" rel="noopener">Open Devices &amp; services</a></li>
-          <li><h2>Add Home Assistant Glow</h2><p>Select <b>Add</b> on its card, then <b>Submit</b>.</p></li>
+          <li><h2>Add your Glow</h2><p>Select <b>Add</b> on the <b data-device-name>Home Assistant Glow</b> card, then <b>Submit</b>.</p></li>
         </ol>
         <details class="more"><summary>It does not work</summary><ul class="links"><li><p><b>No card?</b> Check that Glow and Home Assistant use the same network, then wait a minute and reload the page.</p></li><li><a class="link" href="/faq/encryption-key-required/">Home Assistant asks for an encryption key</a></li></ul></details>
       </section>
@@ -112,8 +112,9 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
       </section>
 
       <section data-panel="done" tabindex="-1" hidden>
-        <h1 class="display">Your Glow is counting</h1>
-        <p class="lead">Every flash of your meter now reaches Home Assistant. Let it run for a day to see your home’s pattern.</p>
+        <h1 class="display" data-outcome>Setup summary</h1>
+        <p class="lead" data-advice></p>
+        <a class="link" href="#pulses">Review sensor placement</a>
         <dl class="summary"><div><dt>Meter</dt><dd class="num"><span data-rate-out>1000</span> imp/kWh</dd></div><div><dt>Board</dt><dd data-sum-board>ESP32</dd></div><div><dt>Firmware</dt><dd data-sum-firmware>Standard</dd></div></dl>
         <h2>Good to do next</h2>
         <ul class="nextup">
@@ -133,6 +134,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .setup { --pad: clamp(1.25rem, 5.5vw, 6rem); display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1.08fr); min-height: 100dvh; }
   .setup > :global(.stage) { grid-column: 2; grid-row: 1 / -1; }
   .top, .trace, .work, .move { grid-column: 1; padding-inline: var(--pad); }
+  @media (max-width: 22rem) { .top :global(.mark) { font-size: 0.9375rem; } }
   .top { display: flex; align-items: center; height: 4.5rem; }
   .tools { position: fixed; z-index: 10; right: 1.25rem; top: 1.25rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 72%, transparent); }
   .close { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); transition: color 0.16s, background-color 0.16s; } .close:hover { color: var(--ink); background: var(--sunken); }
@@ -205,7 +207,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
 <script>
   import { boards } from '~/data/boards';
-  import { onPulse, watts } from '~/scripts/pulse';
+  import { onPulse } from '~/scripts/pulse';
   import { showOnLcd } from '~/scripts/lcd';
 
   type State = { meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
@@ -214,15 +216,22 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
+  const validRate = (n: number) => Number.isInteger(n) && n >= 10 && n <= 10000 && n % 10 === 0;
   let state = fresh();
   try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch {}
+  if (!validRate(state.imp)) state.imp = 0;
   // Answers brought along from another device, see [data-copy]
   const from = new URLSearchParams(location.search);
   if (from.has('board')) {
     const ok = (k: string, list: string[]) => (list.includes(from.get(k) ?? '') ? from.get(k)! : undefined);
     const rate = Number(from.get('imp'));
-    state = { ...fresh(), meter: ok('meter', ['led', 's0', 'disc', 'unsure']) ?? '', board: ok('board', boards.map((b) => b.id)) ?? 'esp32', led: ok('led', ['on', 'off']) ?? 'on', imp: rate >= 10 && rate <= 10000 ? rate : 1000, done: ['meter', 'board', 'wiring'] };
+    state = { ...fresh(), meter: ok('meter', ['led', 's0', 'disc', 'unsure']) ?? '', board: ok('board', boards.map((b) => b.id)) ?? 'esp32', led: ok('led', ['on', 'off']) ?? 'on', imp: validRate(rate) ? rate : 0, done: ['meter', 'board', 'wiring'] };
     history.replaceState(null, '', location.pathname + location.hash);
+  }
+  if (!state.imp) {
+    state.done = [];
+    state.status = '';
+    history.replaceState(null, '', '#meter');
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem('glow-board', state.board); } catch {} };
 
@@ -235,14 +244,15 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   let shown = -1;
 
   function render(focus = false) {
+    if (!state.imp && current() !== 0) history.replaceState(null, '', '#meter');
     const i = current(), id = ids[i]!;
     if (shown >= 0 && i !== shown) root.dataset.dir = i < shown ? 'back' : 'on';
     shown = i;
     $$('[data-panel]').forEach((p, n) => (p.hidden = n !== i));
     $$('[data-scene]').forEach((s) => (s.hidden = s.dataset.scene !== id));
     stage.dataset.now = id;
-    $$('[data-step]').forEach((a, n) => { n === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.toggleAttribute('data-done', i === total || state.done.includes(a.dataset.step!)); });
-    $('[data-count]').textContent = i === total ? 'All done' : `Step ${i + 1} of ${total}`;
+    $$('[data-step]').forEach((a, n) => { n === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.toggleAttribute('data-done', state.done.includes(a.dataset.step!)); });
+    $('[data-count]').textContent = i === total ? 'Summary' : `Step ${i + 1} of ${total}`;
     hint.textContent = '';
     back.hidden = i === 0;
     buttons();
@@ -254,10 +264,17 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   function buttons() {
     const id = ids[current()];
-    const detour = (id === 'meter' && ['s0', 'disc'].includes(state.meter)) || (id === 'pulses' && state.status !== 'measuring' && state.status !== '');
+    const detour = (id === 'meter' && ['s0', 'disc'].includes(state.meter)) || (id === 'pulses' && state.status !== 'measuring');
     next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? 'Finish' : 'Continue';
     next.className = `btn ${detour ? 'btn-quiet' : 'btn-primary'}`;
   }
+
+  const outcomes: Record<string, [string, string]> = {
+    measuring: ['Your Glow is counting', 'You selected Measuring. Compare the pulse count with the flashes on your meter to check the alignment.'],
+    waiting: ['Waiting for the first pulse', 'Check that the sensor covers the light. Watch for a flash and check Measurement status again.'],
+    quiet: ['No recent pulses', 'Glow saw pulses earlier. Check the sensor position if the meter is flashing now.'],
+    unknown: ['Finish setting up your Glow', 'Open the device in Home Assistant and check Measurement status to confirm that Glow sees the flashes.'],
+  };
 
   function sync() {
     const b = boards.find((x) => x.id === state.board)!;
@@ -296,35 +313,53 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     const place = $('[data-scene=pulses]');
     place.dataset.state = state.status || 'waiting';
     $('[data-mock-status]').textContent = { measuring: 'Measuring', quiet: 'No recent pulses' }[state.status] ?? 'Waiting for pulses';
-    power();
+    $$('[data-device-name]').forEach((el) => (el.textContent = led ? 'Home Assistant Glow' : 'Glow Basic'));
     $('[data-rate-line]').textContent = state.imp === 1000 ? 'Your meter gives 1000 flashes per kWh, and that is what Glow expects. Nothing to change.' : `One more thing: on the same page, change Pulse rate from 1000 to ${state.imp}. Otherwise the numbers are wrong.`;
     // Finish
-    $('[data-rate-out]').textContent = String(state.imp);
+    const [title, advice] = Object.hasOwn(outcomes, state.status) ? outcomes[state.status] : outcomes.unknown;
+    $('[data-outcome]').textContent = title;
+    $('[data-advice]').textContent = advice;
+    $('[data-rate-out]').textContent = state.imp ? String(state.imp) : 'Unknown';
     $('[data-sum-board]').textContent = b.name;
     $('[data-sum-firmware]').textContent = led ? 'Standard' : 'Basic';
     $('[data-scene=done]').dataset.led = state.led;
-    document.dispatchEvent(new CustomEvent('glow:rate', { detail: state.imp }));
+    $<HTMLDetailsElement>('[data-for=led] details').hidden = !state.imp;
+    if (state.imp) document.dispatchEvent(new CustomEvent('glow:rate', { detail: state.imp }));
     buttons(); save();
   }
 
   // The meter in the pictures keeps blinking, and the readings follow it
-  let now = 640;
-  const power = () => ($('[data-mock-power]').textContent = state.status === 'measuring' ? `${watts(now)} W` : '0 W');
   const lcd = $<SVGElement>('[data-lcd]');
-  onPulse((p) => { now = p.watts; power(); showOnLcd(lcd, p.total); });
+  onPulse((p) => showOnLcd(lcd, p.total));
 
   for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => r.addEventListener('change', () => {
+    if (k !== 'status') {
+      state.status = '';
+      state.done = state.done.filter((id) => ids.indexOf(id) < current());
+    }
     state[k] = r.value; hint.textContent = '';
     if (k === 'board') state.wires = [];
+    if (k === 'meter' && state.meter !== 'led' && !state.imp) {
+      imp.value = '1000';
+      state.imp = 1000;
+      imp.setAttribute('aria-invalid', 'false');
+      $('[data-imp-error]').hidden = true;
+    }
     sync();
     if (k === 'meter' || k === 'status') $(k === 'meter' ? '[data-for]:not([hidden])' : '[data-status-for]:not([hidden])')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }));
   const imp = $<HTMLInputElement>('#imp');
   imp.addEventListener('input', () => {
-    const ok = +imp.value >= 10 && +imp.value <= 10000;
+    const ok = validRate(imp.valueAsNumber);
     imp.setAttribute('aria-invalid', String(!ok));
     $('[data-imp-error]').hidden = ok;
-    if (ok) { state.imp = +imp.value; sync(); }
+    state.imp = ok ? imp.valueAsNumber : 0;
+    if (ok) sync();
+    else {
+      $('[data-for=led] details')?.removeAttribute('open');
+      save();
+    }
+    $<HTMLDetailsElement>('[data-for=led] details').hidden = !ok;
   });
   $$('[data-wire-row]').forEach((r) => {
     const id = r.dataset.wireRow!, input = r.querySelector('input')!;
@@ -334,7 +369,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     input.addEventListener('change', () => { state.wires = input.checked ? [...state.wires, id] : state.wires.filter((x) => x !== id); show(false); sync(); });
   });
 
-  // Built on a phone next to the meter? The firmware needs a computer.
+  // Offer a handoff when the current browser cannot access the board.
   const support = $('[data-support]');
   const handoff = () => ($('[data-handoff]').hidden = !/^This browser cannot/.test(support.textContent ?? ''));
   new MutationObserver(handoff).observe(support, { childList: true }); handoff();
@@ -358,7 +393,11 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   $$('[data-restart]').forEach((b) => b.addEventListener('click', () => { state = fresh(); imp.value = '1000'; imp.setAttribute('aria-invalid', 'false'); $('[data-imp-error]').hidden = true; sync(); if (location.hash.slice(1) === 'meter' || !location.hash) render(true); else location.hash = 'meter'; }));
   addEventListener('hashchange', () => render(true));
 
-  imp.value = String(state.imp);
+  imp.value = state.imp ? String(state.imp) : '';
+  if (!state.imp) {
+    imp.setAttribute('aria-invalid', 'true');
+    $('[data-imp-error]').hidden = false;
+  }
   sync();
   if (!location.hash && state.done.length) {
     const open = ids.find((x) => !state.done.includes(x)) ?? 'done';

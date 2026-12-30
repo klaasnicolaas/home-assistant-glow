@@ -19,7 +19,7 @@ This page covers the whole build. Prefer one step at a time, with the wiring for
 
 - Find the light on your meter with **imp/kWh** next to it, and write down the number.
 - Get the [parts](/docs/hardware/parts/): an ESP board, an LM393 photodiode board, jumper wires and, if you like, a status light.
-- Have a computer with Chrome or Edge ready. The firmware cannot be installed from a phone or tablet.
+- We recommend Chrome or Edge on a computer. Chrome on Android can also work with a compatible USB connection.
 - Check that you have a 2.4 GHz Wi-Fi network. Glow cannot use 5 GHz.
 
 <Fragment slot="visual"><Render name="macro" alt="The light on a meter, next to the text 1000 imp/kWh" /></Fragment>
@@ -32,7 +32,7 @@ This page covers the whole build. Prefer one step at a time, with the wiring for
 Keep the USB cable unplugged. Choose your board in the diagram and connect the wires one by one.
 
 - **Sensor:** three wires. **AO** stays empty.
-- **Status light:** four wires, only if you use one. The longest leg goes to **GND**.
+- **Status light:** four wires, only if you use one. Connect each colour through its own current-limiting resistor. The common cathode goes to **GND**.
 
 Go by the labels printed on your board, not by the position in a picture. The [wiring page](/docs/hardware/wiring/) has all the details.
 

@@ -8,6 +8,7 @@ const intro = (b: string) => b.replace(/!\[.*?\]\(.*?\)/g, '').split('\n').find(
 <Site title="Blog | Home Assistant Glow" description="Releases and news from the Home Assistant Glow project.">
   <div class="wrap page">
     <h1 class="display text-h1">Blog</h1>
+    <nav aria-label="Blog"><a class="link" href="/blog/archive/">Archive</a> · <a class="link" href="/blog/tags/">Tags</a> · <a class="link" href="/blog/authors/">Authors</a></nav>
     <ul>
       {posts.map((p) => (
         <li><a href={`/blog/${p.id}/`}>
@@ -23,9 +24,10 @@ const intro = (b: string) => b.replace(/!\[.*?\]\(.*?\)/g, '').split('\n').find(
   .page { padding-block: 4rem 6rem; }
   ul { margin-top: 3rem; border-top: 1px solid var(--line); }
   li { border-bottom: 1px solid var(--line); }
-  a { display: grid; grid-template-columns: 12rem 1fr; gap: 0.5rem 2rem; padding: 1.75rem 0; text-decoration: none; }
+  nav { margin-top: 1rem; }
+  li a { display: grid; grid-template-columns: 12rem 1fr; gap: 0.5rem 2rem; padding: 1.75rem 0; text-decoration: none; }
   time { color: var(--ink-3); font-size: 0.9375rem; padding-top: 0.2rem; }
   h2 { font-weight: 650; transition: color 0.16s; } a:hover h2 { color: var(--blue); }
   p { margin-top: 0.375rem; max-width: 44rem; color: var(--ink-2); }
-  @media (max-width: 40rem) { a { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { li a { grid-template-columns: 1fr; } }
 </style>

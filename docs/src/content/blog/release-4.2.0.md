@@ -1,6 +1,8 @@
 ---
 title: "Release 4.2.0"
 date: 2024-09-06
+author: Klaas Schoute
+tags: [glow, release, update]
 ---
 
 I'm excited to announce the release of version 4.2.0 of the Home Assistant Glow 🌟. It's a small release this time, built on the latest version of ESPHome (2024.8.x) and contains mostly dependency updates for Docusaurus.

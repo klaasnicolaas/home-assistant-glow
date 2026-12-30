@@ -24,7 +24,9 @@ python3 scripts/check-links.py     # every internal link and anchor
 | `src/content/docs/` | Documentation and FAQ |
 | `src/content/blog/` | Blog posts; the file name is the address |
 | `public/cases/` | Case files for 3D printing |
-| `astro.config.mjs` | Also holds the redirects from the earlier site |
+| `astro.config.mjs` | Build settings, sitemap and top-level redirects |
+
+Legacy page redirects and section links are mapped in `src/data/legacy.json` and `src/data/headings.json`. Keep their targets in sync when renaming a heading.
 
 ## Rules worth keeping
 
@@ -35,3 +37,12 @@ python3 scripts/check-links.py     # every internal link and anchor
 ## Firmware
 
 `src/components/Installer.astro` uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/). It reads the manifests that the release workflow already publishes on glow-energy.io, for the standard and the basic firmware. Set `PUBLIC_FIRMWARE_URL` to test other builds.
+
+## Release and rollback
+
+1. Publish the redesigned site with the 6.0.0 firmware. The default preview uses the current production manifests. To test the candidate, set `PUBLIC_FIRMWARE_URL` to an HTTPS origin serving the candidate files under the same paths and rebuild.
+2. Run `npm ci`, `npm run check`, `npm run build` and `python3 scripts/check-links.py` from this directory. Open the production build on a phone and desktop. Check the installer, search, setup handoff, light and dark themes, and old links from `src/data/legacy.json` and `src/data/headings.json`.
+3. Inspect the Pages artifact before publishing. Both `home-assistant-glow/manifest.json` and `glow-basic/manifest.json` must reference the intended release and contain ESP32, ESP32-C3 and ESP8266 builds. Verify that every factory part and OTA file exists at its listed path. Keep a copy of the last known good site and the release firmware directories.
+4. Flash a spare board over USB with the candidate. Verify Wi-Fi provisioning, discovery, pulse rate and measurement status against the meter. After publication check both live manifests and the installer again.
+
+For a website regression, revert the website changes on a fix branch and review the diff before merging to `main`. Keep the released firmware, package references and both manifest paths unchanged. Restore the matching deploy workflow together with the site (Docusaurus expects `docs/static`, Astro expects `docs/public`). Run **Deploy firmware** manually from `main` with the current release URL and summary. This rebuilds firmware too, so compare the staged versions and paths with the saved release before approving the Pages deployment. Verify both live manifests, downloads and installation links. A website rollback does not downgrade installed devices.

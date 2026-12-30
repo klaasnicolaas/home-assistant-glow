@@ -1,6 +1,8 @@
 ---
 title: "Release 4.1.0"
 date: 2024-07-03
+author: Klaas Schoute
+tags: [glow, release, update]
 ---
 
 I'm happy to announce the release of version 4.1.0 of the Home Assistant Glow 🌟. This release contains several new features, improvements, and explanations of organizational changes in the repository. In this blog post, I will highlight the most important changes.

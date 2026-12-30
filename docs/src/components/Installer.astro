@@ -88,7 +88,14 @@ const host = import.meta.env.PUBLIC_FIRMWARE_URL ?? 'https://glow-energy.io';
         await tool;
         const reply = await fetch(url);
         if (!reply.ok) throw new Error(String(reply.status));
-        const { version } = (await reply.json()) as { version?: string };
+        const { version, builds } = await reply.json();
+        if (!Array.isArray(builds) || !builds.length || !builds.every((build) =>
+          typeof build?.chipFamily === 'string' && build.chipFamily.trim() &&
+          Array.isArray(build.parts) && build.parts.length &&
+          build.parts.every((part: { path?: string; offset?: number }) =>
+            typeof part?.path === 'string' && part.path.trim() &&
+            typeof part.offset === 'number' && Number.isInteger(part.offset) && part.offset >= 0)
+        )) throw new Error('Invalid firmware manifest');
         if (url === chosen()) say(true, `${version ? `Version ${version} is ready` : 'The firmware is ready'}. Connect the board with a USB cable first.`);
       } catch {
         if (url !== chosen()) return;

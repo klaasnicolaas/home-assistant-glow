@@ -51,7 +51,7 @@ const small = { widths: [240, 480, 720], sizes: '(max-width: 60rem) 25vw, 26vw',
       <li class="p-board"><span><Image src={boardL} alt="" {...small} class="only-light" /><Image src={boardD} alt="" {...small} class="only-dark" /></span><p><b data-need-board>ESP32 board</b><em data-look hidden>Yours looks a little different.</em></p></li>
       <li class="p-sensor"><span><Image src={sensorL} alt="" {...small} class="only-light" /><Image src={sensorD} alt="" {...small} class="only-dark" /></span><p><b>LM393 photodiode board</b><em>The version with a DO pin</em></p></li>
       <li class="p-wires"><span><Image src={wiresL} alt="" {...small} class="only-light" /><Image src={wiresD} alt="" {...small} class="only-dark" /></span><p><b><i data-need-wires>7</i> jumper wires</b><em>Female to female</em></p></li>
-      <li class="p-led" data-need-led><span><Image src={ledL} alt="" {...small} class="only-light" /><Image src={ledD} alt="" {...small} class="only-dark" /></span><p><b>5 mm RGB LED</b><em>Common cathode</em></p></li>
+      <li class="p-led" data-need-led><span><Image src={ledL} alt="" {...small} class="only-light" /><Image src={ledD} alt="" {...small} class="only-dark" /></span><p><b>5 mm RGB LED</b><em>Common cathode + 3 resistors</em></p></li>
     </ul>
     <p class="also">You also need a USB cable that carries data, and a phone charger.</p>
   </div>
@@ -65,7 +65,7 @@ const small = { widths: [240, 480, 720], sizes: '(max-width: 60rem) 25vw, 26vw',
   <div class="scene found" data-scene="homeassistant" hidden>
     <div class="ha" role="img" aria-label="Example of the card in Home Assistant: Home Assistant Glow, ESPHome, with the button Add.">
       <p class="bar">Discovered</p>
-      <div class="card"><span class="ic"><House size={26} stroke-width={1.75} /></span><p><b>Home Assistant Glow</b><span>ESPHome</span></p><span class="add">Add</span></div>
+      <div class="card"><span class="ic"><House size={26} stroke-width={1.75} /></span><p><b data-device-name>Home Assistant Glow</b><span>ESPHome</span></p><span class="add">Add</span></div>
     </div>
     <p class="also">This is the card to look for. It can take a minute to show up.</p>
   </div>
@@ -76,7 +76,7 @@ const small = { widths: [240, 480, 720], sizes: '(max-width: 60rem) 25vw, 26vw',
       <Image src={mountD} alt="The yellow sensor sits on the front of the meter, right over the light." {...big} class="only-dark" />
       <Image src={mountG} alt="" {...big} class="lit" />
     </div>
-    <dl class="reading"><div><dt>Measurement status</dt><dd data-mock-status>Waiting for pulses</dd></div><div><dt>Power Consumption</dt><dd class="num" data-mock-power>0 W</dd></div></dl>
+    <dl class="reading"><div><dt>Example status</dt><dd data-mock-status>Waiting for pulses</dd></div></dl>
   </div>
 
   <div class="scene finish" data-scene="done" hidden>

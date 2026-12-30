@@ -48,6 +48,7 @@ const shot = { widths: [640, 960, 1280, 1680], sizes: '(max-width: 60rem) 100vw,
 
 <style>
   .hero { overflow: clip; }
+  @media (max-width: 22rem) { .hero h1 { font-size: 10vw; } }
   .grid-hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; }
   .copy { position: relative; z-index: 1; padding-bottom: 2rem; }
   h1 span { display: block; white-space: nowrap; }

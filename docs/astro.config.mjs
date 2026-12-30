@@ -1,5 +1,8 @@
 // @ts-check
+import { copyFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import legacy from './src/data/legacy.json' with { type: 'json' };
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,38 +14,14 @@ export default defineConfig({
   // Addresses of the earlier Docusaurus site
   redirects: {
     '/docs/faq': '/faq/',
-    '/docs/resources/cases': '/docs/hardware/cases/',
-    '/docs/resources/gpio': '/docs/hardware/wiring/#pins-for-your-board',
-    '/docs/resources/schematics': '/docs/hardware/wiring/',
-    '/blog/archive': '/blog/',
-    '/blog/authors': '/blog/',
-    '/blog/tags': '/blog/',
-    '/blog/tags/glow': '/blog/',
-    '/blog/tags/new': '/blog/',
-    '/blog/tags/release': '/blog/',
-    '/blog/tags/update': '/blog/',
     '/search': '/docs/introduction/',
-    '/docs/advanced/firmware_changes': '/docs/advanced/firmware-changes/',
-    '/docs/advanced/firmware_updates': '/docs/advanced/firmware-updates/',
-    '/docs/advanced/s0_port': '/docs/advanced/s0-port/',
-    '/docs/configuration/energy_dashboard': '/docs/configuration/energy-dashboard/',
-    '/docs/configuration/internal_filter': '/docs/configuration/internal-filter/',
-    '/docs/configuration/pulse_diagnostics': '/docs/configuration/pulse-diagnostics/',
-    '/docs/configuration/pulse_rate': '/docs/configuration/pulse-rate/',
-    '/docs/faq/abrupt_consumption_with_solar': '/faq/abrupt-consumption-with-solar/',
-    '/docs/faq/daily_energy_reset': '/faq/daily-energy-reset/',
-    '/docs/faq/encryption_key_required': '/faq/encryption-key-required/',
-    '/docs/faq/failed_download_manifest': '/faq/failed-download-manifest/',
-    '/docs/faq/ghost_pulses': '/faq/ghost-pulses/',
-    '/docs/faq/how_to_set_ota_password': '/faq/how-to-set-ota-password/',
-    '/docs/faq/out_of_memory': '/faq/out-of-memory/',
-    '/docs/faq/reduce_sensor_data': '/faq/reduce-sensor-data/',
-    '/docs/faq/spinning_connecting': '/faq/spinning-connecting/',
-    '/docs/faq/wrong_soldered_diode': '/faq/wrong-soldered-diode/',
   },
   site: 'https://glow-energy.io',
   vite: { plugins: [tailwindcss()] },
   integrations: [
+    sitemap({
+      filter: (url) => !Object.hasOwn(legacy, new URL(url).pathname.replace(/^\/docs\/|\/$/g, '')),
+    }),
     starlight({
       title: 'Home Assistant Glow',
       description: 'Build a small optical sensor that reads the pulse LED on your electricity meter.',
@@ -96,5 +75,13 @@ export default defineConfig({
         { label: 'FAQ', collapsed: true, items: [{ autogenerate: { directory: 'faq' } }] },
       ],
     }),
+    {
+      name: 'legacy-sitemap',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          await copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir));
+        },
+      },
+    },
   ],
 });

@@ -1,0 +1,151 @@
+{
+  "resources/cases": {
+    "to": "/docs/hardware/cases/",
+    "anchors": {
+      "esp32s": "esp32s-board",
+      "esp32-wroom-32d": "esp32-wroom-32d-board",
+      "photodiode-pcb": "sensor"
+    }
+  },
+  "resources/gpio": {
+    "to": "/docs/hardware/wiring/#pins-for-your-board",
+    "anchors": {
+      "status-led": "pins-for-your-board",
+      "photodiode": "connect-the-sensor"
+    }
+  },
+  "resources/schematics": {
+    "to": "/docs/hardware/wiring/",
+    "anchors": {
+      "wiring-diagram": "connect-the-sensor"
+    }
+  },
+  "advanced/firmware_changes": {
+    "to": "/docs/advanced/firmware-changes/",
+    "anchors": {
+      "making-your-first-customization": "change-something",
+      "example-customization": "change-something",
+      "reverting-to-default-firmware": "go-back-to-the-standard-firmware",
+      "adopting-the-device": "take-control",
+      "helpful-resources": "learn-more",
+      "component-structure": "find-the-right-id",
+      "finding-component-ids": "find-the-right-id"
+    }
+  },
+  "advanced/firmware_updates": {
+    "to": "/docs/advanced/firmware-updates/",
+    "anchors": {
+      "esphome-builder": "from-esphome-device-builder",
+      "glow-web-interface": "from-glows-own-web-page",
+      "updating-firmware-through-home-assistant": "from-home-assistant"
+    }
+  },
+  "advanced/s0_port": {
+    "to": "/docs/advanced/s0-port/",
+    "anchors": {
+      "wiring": "connect-the-wires",
+      "troubleshooting": "if-something-is-wrong",
+      "adjusting-the-internal-filter": "change-two-settings",
+      "useful-resources": "what-you-need",
+      "what-is-an-s0-port": "_top"
+    }
+  },
+  "configuration/energy_dashboard": {
+    "to": "/docs/configuration/energy-dashboard/",
+    "anchors": {
+      "restarts-and-time-synchronization": "restarts-and-power-cuts",
+      "upgrading-from-power-integration": "/docs/advanced/firmware-updates/#coming-from-version-5-or-older",
+      "step-by-step-guide-to-add-entities": "add-glow",
+      "which-entities-to-add": "daily-or-total",
+      "how-daily-energy-works": "daily-or-total",
+      "restoring-total-energy": "match-the-total-to-your-meter",
+      "helpful-resources": "add-glow"
+    }
+  },
+  "configuration/internal_filter": {
+    "to": "/docs/configuration/internal-filter/",
+    "anchors": {
+      "useful-resources": "how-high-can-it-go",
+      "option-1-via-the-web-interface": "change-the-filter",
+      "option-2-in-home-assistant": "change-the-filter"
+    }
+  },
+  "configuration/pulse_diagnostics": {
+    "to": "/docs/configuration/pulse-diagnostics/",
+    "anchors": {
+      "compare-the-counts": "compare-the-counts",
+      "report-a-problem": "ask-for-help",
+      "enable-diagnostics-in-home-assistant": "turn-on-the-counter",
+      "interpret-the-result": "what-the-result-means"
+    }
+  },
+  "configuration/pulse_rate": {
+    "to": "/docs/configuration/pulse-rate/",
+    "anchors": {
+      "useful-resources": "what-changes",
+      "option-1-via-the-web-interface": "on-glows-own-web-page",
+      "option-2-in-home-assistant": "in-home-assistant"
+    }
+  },
+  "faq/abrupt_consumption_with_solar": {
+    "to": "/faq/abrupt-consumption-with-solar/",
+    "anchors": {
+      "related-topics": "glow-reports-use-while-you-send-power-back",
+      "what-to-do": "glow-reports-use-while-you-send-power-back"
+    }
+  },
+  "faq/daily_energy_reset": {
+    "to": "/faq/daily-energy-reset/",
+    "anchors": {}
+  },
+  "faq/encryption_key_required": {
+    "to": "/faq/encryption-key-required/",
+    "anchors": {
+      "what-causes-this": "_top",
+      "avoiding-this-issue": "you-did-not-use-esphome",
+      "related-topics": "find-the-key",
+      "what-to-do": "find-the-key"
+    }
+  },
+  "faq/failed_download_manifest": {
+    "to": "/faq/failed-download-manifest/",
+    "anchors": {
+      "advanced-debugging": "report-it",
+      "what-to-do": "failed-to-download-manifest"
+    }
+  },
+  "faq/ghost_pulses": {
+    "to": "/faq/ghost-pulses/",
+    "anchors": {
+      "related-topics": "/docs/configuration/internal-filter/#change-the-filter",
+      "check-pulse-detection": "/docs/configuration/pulse-diagnostics/#compare-the-counts",
+      "what-to-do": "_top"
+    }
+  },
+  "faq/how_to_set_ota_password": {
+    "to": "/faq/how-to-set-ota-password/",
+    "anchors": {
+      "related-topics": "_top"
+    }
+  },
+  "faq/out_of_memory": {
+    "to": "/faq/out-of-memory/",
+    "anchors": {}
+  },
+  "faq/reduce_sensor_data": {
+    "to": "/faq/reduce-sensor-data/",
+    "anchors": {
+      "related-topics": "_top"
+    }
+  },
+  "faq/spinning_connecting": {
+    "to": "/faq/spinning-connecting/",
+    "anchors": {
+      "what-to-do": "the-board-is-not-in-the-list"
+    }
+  },
+  "faq/wrong_soldered_diode": {
+    "to": "/faq/wrong-soldered-diode/",
+    "anchors": {}
+  }
+}
