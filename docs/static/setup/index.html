@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src http:; form-action 'none'; base-uri 'none'">
+  <title>Connect your Glow · Home Assistant Glow</title>
+  <link rel="stylesheet" href="./setup.css">
+  <script type="module" src="./setup.js"></script>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+      <path fill="#057ead" d="M2 19 20 2l18 17v16q0 3-3 3H5q-3 0-3-3Z"/>
+      <path fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" d="M2 25h11l4-9 5 15 4-9 3 3h9"/>
+    </svg>
+    Home Assistant Glow
+    <small>Setup preview</small>
+  </header>
+  <main>
+    <section id="start">
+      <h1 tabindex="-1">Connect your Glow</h1>
+      <p>Join the same network as your Glow. Allow local network access if your browser asks.</p>
+      <form id="connect">
+        <label for="address">Glow IP address</label>
+        <input id="address" placeholder="192.168.1.42" inputmode="decimal" autocomplete="off" required aria-describedby="hint">
+        <p id="hint">Find it under <strong>Visit Device</strong> in the installer or in your router’s device list.</p>
+        <div class="actions">
+          <button id="submit">Connect</button>
+          <button class="secondary" type="button" id="demo">Try a demo</button>
+          <button class="secondary" type="button" id="cancel" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+    <section id="device" hidden>
+      <span id="badge"></span>
+      <h1 tabindex="-1" id="name"></h1>
+      <p id="identity"></p>
+      <div class="readings">
+        <div>Measurement status<strong id="activity"></strong></div>
+        <div>Pulses since boot<strong id="count"></strong></div>
+      </div>
+      <p>Counts refresh every five seconds. A quiet meter can be normal.</p>
+      <form id="settings">
+        <label for="rate">Pulse rate (imp/kWh)</label>
+        <p>Enter the value printed next to your meter’s LED. Changing it affects future energy readings.</p>
+        <input id="rate" type="number" step="10" min="10" max="10000" required>
+        <div class="actions">
+          <button id="save">Save pulse rate</button>
+          <button class="secondary" id="disconnect" type="button">Disconnect</button>
+        </div>
+      </form>
+    </section>
+    <p id="message" role="status"></p>
+    <details id="manual">
+      <summary>Use the local web interface</summary>
+      <p>Open <strong>Visit Device</strong> or enter the Glow’s IP address in your browser with <strong>http://</strong> in front. Check the device name, then find <strong>Pulse rate</strong> under Configuration. Check the pulse count under Diagnostics if available.</p>
+      <a id="open" hidden target="_blank" rel="noopener noreferrer">Open local interface ↗</a>
+    </details>
+  </main>
+  <footer>Readings stay in your browser. Only connect to a device you trust on your own network.</footer>
+</body>
+</html>
