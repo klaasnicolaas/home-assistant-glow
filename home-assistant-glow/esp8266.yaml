@@ -33,6 +33,7 @@ dashboard_import:
   package_import_url: github://klaasnicolaas/home-assistant-glow/home-assistant-glow/esp8266.yaml@main
 
 esp8266:
+  restore_from_flash: true
   board: esp01_1m
 
 packages:
