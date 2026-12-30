@@ -56,9 +56,66 @@ button:
     id: button_reset_total
     name: "Reset - Total Energy"
     on_press:
+      # Keep large manual readings out of the float pulse counter.
+      - lambda: id(total_offset_kwh) = id(select_reset_total).state;
       - pulse_meter.set_total_pulses:
           id: sensor_energy_pulse_meter
-          value: !lambda "return id(select_reset_total).state * id(select_pulse_rate).state;"
+          value: 0
+
+globals:
+  - id: total_offset_kwh
+    type: float
+    initial_value: '0'
+  # Store the local date, daily kWh and undated kWh together.
+  - id: daily_totals
+    type: 'std::array<double, 3>'
+    restore_value: true
+    initial_value: '{0, 0, 0}'
+
+interval:
+  # Roll over even if the meter is quiet, and pick up the first valid clock.
+  - interval: 1s
+    then:
+      - script.execute:
+          id: update_daily_energy
+          reading: -1
+
+script:
+  - id: update_daily_energy
+    parameters:
+      reading: float
+    then:
+      - lambda: |-
+          auto &totals = id(daily_totals);
+          auto &date = totals[0];
+          auto &energy = totals[1];
+          auto &pending = totals[2];
+
+          // ESPHome starts its pulse counter at zero on each boot.
+          static double previous = 0;
+          if (reading >= 0) {
+            const double delta = reading - previous;
+            previous = reading;
+            if (delta > 0) {
+              pending += delta / id(select_pulse_rate).state;
+            }
+          }
+
+          const auto now = id(homeassistant_time).now();
+          if (!now.is_valid()) return;
+
+          const int today = now.year * 10000 + now.month * 100 + now.day_of_month;
+          if (date != today || !std::isfinite(energy) || energy < 0) {
+            date = today;
+            energy = 0;
+          }
+          if (std::isfinite(pending) && pending > 0) energy += pending;
+          pending = 0;
+
+          const float value = energy;
+          if (id(sensor_total_daily_energy).state != value) {
+            id(sensor_total_daily_energy).publish_state(value);
+          }
 
 sensor:
   # Pulse meter
@@ -87,21 +144,21 @@ sensor:
       filters:
         # multiply value = 1 / imp value
         # - multiply: 0.001
-        - lambda: return x * (1.0 / id(select_pulse_rate).state);
+        - lambda: return id(total_offset_kwh) + x / id(select_pulse_rate).state;
       on_raw_value:
         then:
+          - script.execute:
+              id: update_daily_energy
+              reading: !lambda return x;
           - script.execute: on_pulse
 
   # Total day usage
-  - platform: total_daily_energy
+  - platform: template
     id: sensor_total_daily_energy
     name: 'Daily Energy'
-    power_id: sensor_energy_pulse_meter
+    update_interval: never
     unit_of_measurement: kWh
     icon: mdi:circle-slice-3
     state_class: total_increasing
     device_class: energy
     accuracy_decimals: 3
-    filters:
-      # Multiplication factor from W to kW is 0.001
-      - multiply: 0.001
