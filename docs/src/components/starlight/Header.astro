@@ -1,19 +1,16 @@
 ---
 import Search from 'virtual:starlight/components/Search';
-import { nav, repo } from '~/data/links';
+import { repo } from '~/data/links';
 import GitHubMark from '../GitHubMark.astro';
 import ThemeToggle from '../ThemeToggle.astro';
+import NavLinks from '../NavLinks.astro';
 import Wordmark from '../Wordmark.astro';
-const path = Astro.url.pathname;
-const here = (href: string) => path.startsWith(href.replace('introduction/', ''));
 ---
 
 <div class="row">
   <Wordmark />
   <div class="search"><Search /></div>
-  <nav aria-label="Main">
-    {nav.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
-  </nav>
+  <div class="desktop"><NavLinks /></div>
   <div class="tools">
     <a class="icon" href={repo} aria-label="Glow on GitHub"><GitHubMark /></a>
     <ThemeToggle />
@@ -23,14 +20,11 @@ const here = (href: string) => path.startsWith(href.replace('introduction/', '')
 
 <style>
   .row { display: grid; grid-template-columns: calc(var(--sl-sidebar-width) - 1rem) minmax(0, 17rem) 1fr auto; align-items: center; height: 100%; gap: 1rem; }
-  nav { display: flex; gap: 1.75rem; justify-content: flex-end; padding-right: 0.75rem; }
-  nav a { font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); text-decoration: none; white-space: nowrap; padding: 0.5rem 0; }
-  nav a:hover, nav a[aria-current] { color: var(--ink); }
-  nav a[aria-current] { box-shadow: inset 0 -2px var(--ink); }
+  .desktop { --nav-gap: 1.75rem; justify-self: end; padding-right: 0.75rem; }
   .tools { display: flex; align-items: center; gap: 0.25rem; }
   .icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); }
   .icon:hover { color: var(--ink); background: var(--sunken); }
   .install { margin-left: 0.5rem; }
-  @media (max-width: 72rem) { nav { display: none; } .row { grid-template-columns: calc(var(--sl-sidebar-width) - 1rem) minmax(0, 17rem) 1fr; } .tools { justify-content: flex-end; } }
+  @media (max-width: 72rem) { .desktop { display: none; } .row { grid-template-columns: calc(var(--sl-sidebar-width) - 1rem) minmax(0, 17rem) 1fr; } .tools { justify-content: flex-end; } }
   @media (max-width: 50rem) { .row { grid-template-columns: 1fr auto auto; gap: 0; } .install, .icon { display: none; } }
 </style>

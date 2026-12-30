@@ -1,0 +1,53 @@
+---
+import { nav } from '~/data/links';
+const path = Astro.url.pathname;
+const here = (href: string) => path.startsWith(href.replace('introduction/', ''));
+---
+
+<nav class="links" aria-label="Main" data-nav-links>
+  {nav.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
+</nav>
+
+<style>
+  .links { position: relative; display: flex; gap: var(--nav-gap, 2rem); }
+  .links a { font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); text-decoration: none; white-space: nowrap; padding: 0.5rem 0; transition: color 0.16s; }
+  .links a:is(:hover, :focus-visible, [aria-current]) { color: var(--ink); }
+  .links:not([data-ready]) a[aria-current] { box-shadow: inset 0 -2px var(--ink); }
+  .links[data-ready]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0.125rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--ink);
+    width: var(--width, 0px);
+    transform: translateX(var(--left, 0px));
+    opacity: var(--visible, 0);
+    pointer-events: none;
+    transition: transform 0.2s ease-out, width 0.2s ease-out, opacity 0.15s;
+  }
+</style>
+
+<script>
+  const links = document.querySelector<HTMLElement>('[data-nav-links]')!;
+  const update = () => {
+    const target = links.querySelector<HTMLElement>('a:focus-visible') ??
+      links.querySelector<HTMLElement>('a:hover') ?? links.querySelector<HTMLElement>('[aria-current]');
+    links.style.setProperty('--visible', target ? '1' : '0');
+    if (target) {
+      links.style.setProperty('--left', target.offsetLeft + 'px');
+      links.style.setProperty('--width', target.offsetWidth + 'px');
+    }
+    links.dataset.ready = '';
+  };
+  for (const event of ['pointerleave', 'focusin', 'focusout']) {
+    links.addEventListener(event, update);
+  }
+  const resize = new ResizeObserver(update);
+  links.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('pointerenter', update);
+    resize.observe(link);
+  });
+  update();
+</script>

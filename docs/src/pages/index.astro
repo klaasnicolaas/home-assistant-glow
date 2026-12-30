@@ -16,3 +16,29 @@ import Start from '~/components/home/Start.astro';
   <Dashboard />
   <Start />
 </Site>
+
+<script>
+  // Leave the hero and anything already on screen in place, including deep links.
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal.unobserve(entry.target);
+        entry.target.classList.add('arrive');
+      }
+    });
+    document.querySelectorAll('main > section').forEach((section) => {
+      if (section.getBoundingClientRect().top >= innerHeight) reveal.observe(section);
+    });
+  }
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(main > section.arrive) { animation: arrive 0.36s ease-out; }
+    @keyframes arrive {
+      from { opacity: 0.65; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+</style>
