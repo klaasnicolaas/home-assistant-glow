@@ -56,32 +56,34 @@ button:
     id: button_reset_total
     name: "Reset - Total Energy"
     on_press:
-      # Keep large manual readings out of the float pulse counter.
-      - lambda: id(total_offset_kwh) = id(select_reset_total).state;
+      # Set the absolute reading and rebase the session counter.
+      - lambda: id(total_energy_kwh) = id(select_reset_total).state;
       - pulse_meter.set_total_pulses:
           id: sensor_energy_pulse_meter
           value: 0
 
 globals:
-  - id: total_offset_kwh
-    type: float
-    initial_value: '0'
   # Store the local date, daily kWh and undated kWh together.
   - id: daily_totals
     type: 'std::array<double, 3>'
     restore_value: true
     initial_value: '{0, 0, 0}'
+  # Restore kWh independently of the session pulse count and local time.
+  - id: total_energy_kwh
+    type: double
+    restore_value: true
+    initial_value: '0'
 
 interval:
   # Roll over even if the meter is quiet, and pick up the first valid clock.
   - interval: 1s
     then:
       - script.execute:
-          id: update_daily_energy
+          id: update_energy
           reading: -1
 
 script:
-  - id: update_daily_energy
+  - id: update_energy
     parameters:
       reading: float
     then:
@@ -91,13 +93,18 @@ script:
           auto &energy = totals[1];
           auto &pending = totals[2];
 
+          auto &total = id(total_energy_kwh);
+          if (!std::isfinite(total) || total < 0) total = 0;
+
           // ESPHome starts its pulse counter at zero on each boot.
           static double previous = 0;
           if (reading >= 0) {
             const double delta = reading - previous;
             previous = reading;
             if (delta > 0) {
-              pending += delta / id(select_pulse_rate).state;
+              const double increment = delta / id(select_pulse_rate).state;
+              total += increment;
+              pending += increment;
             }
           }
 
@@ -142,13 +149,12 @@ sensor:
       device_class: energy
       accuracy_decimals: 3
       filters:
-        # multiply value = 1 / imp value
-        # - multiply: 0.001
-        - lambda: return id(total_offset_kwh) + x / id(select_pulse_rate).state;
+        # on_raw_value runs before filters, including the zero reading at boot.
+        - lambda: return id(total_energy_kwh);
       on_raw_value:
         then:
           - script.execute:
-              id: update_daily_energy
+              id: update_energy
               reading: !lambda return x;
           - script.execute: on_pulse
 
