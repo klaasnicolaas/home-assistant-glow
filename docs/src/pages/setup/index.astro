@@ -29,7 +29,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
         <p class="lead">Start with the number beside the flashing light on your electricity meter.</p>
         <div class="routes">
           <button type="button" data-route="new"><b>Set up a new Glow</b><span>Choose parts, wire your board and install the firmware.</span></button>
-          <button type="button" data-route="existing"><b>Check my existing Glow</b><span>Check the pulse rate and sensor placement without installing anything.</span></button>
+          <button type="button" data-route="existing"><b>Check my existing Glow</b><span>Check the pulse rate and sensor placement.</span></button>
         </div>
         <p class="after" data-resume hidden><button type="button" class="link" data-continue>Resume setup</button></p>
       </section>
@@ -158,7 +158,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .top, .trace, .work, .move { grid-column: 1; padding-inline: var(--pad); }
   @media (max-width: 22rem) { .top :global(.mark) { font-size: 0.9375rem; } }
   .top { display: flex; align-items: center; height: 4.5rem; }
-  .tools { position: fixed; z-index: 10; right: 1.25rem; top: 1.25rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 72%, transparent); }
+  .tools { position: fixed; z-index: 10; right: 1.25rem; top: 0.75rem; display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: color-mix(in srgb, var(--paper) 72%, transparent); }
   .close { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); transition: color 0.16s, background-color 0.16s; } .close:hover { color: var(--ink); background: var(--sunken); }
 
   /* Progress, drawn like the trace on the home page: one mark per step on a wire */
@@ -179,7 +179,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
   .setup [hidden] { display: none !important; }
   .routes { display: grid; gap: 0.75rem; margin-top: 2rem; }
-  .routes button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; transition: border-color 0.16s; }
+  .routes button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 0.25rem 1rem; padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; transition: border-color 0.16s; }
   .routes button:is(:hover, :focus-visible) { border-color: var(--blue); }
   .routes button::after { content: '→'; grid-area: 1 / 2 / 3; align-self: center; color: var(--blue); font-size: 1.25rem; }
   .routes span, .rate-check p { font-size: 0.9375rem; color: var(--ink-2); }
@@ -194,7 +194,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   .choices { display: grid; gap: 0.5rem; margin-top: 1.75rem; border: 0; padding: 0; } .choices legend:not(.sr-only) { font-weight: 650; margin-bottom: 0.75rem; } .two { grid-template-columns: 1fr 1fr; }
   .choices label { display: flex; gap: 0.875rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-control); cursor: pointer; transition: border-color 0.16s, background-color 0.16s; }
-  .choices label:hover { border-color: var(--ink-3); } .choices label:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); } .choices label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .choices label:hover { border-color: var(--ink-3); } .choices label:has(:checked) { border-color: var(--blue); background: color-mix(in srgb, var(--blue-soft) 55%, var(--surface)); box-shadow: inset 0 0 0 1px var(--blue); } .choices label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
   input[type='radio'], input[type='checkbox'] { accent-color: var(--blue); width: 1.125rem; height: 1.125rem; margin-top: 0.2rem; flex: none; outline: none; }
   .choices span { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); } .choices b { display: block; font-size: 1rem; }
 
@@ -224,6 +224,28 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
 
   .move { position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; max-width: 33rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
+
+  @media (width > 60rem) {
+    .setup { --pad: max(2rem, (100% - 33rem) / 2); }
+    .work:has([data-panel="start"]:not([hidden])) { grid-row: 3; align-self: center; padding-bottom: 4.5rem; }
+    .trace ol { display: flex; }
+    .trace li { flex: 1; }
+    .trace li:is(:first-child, :last-child) { flex: 0.5; }
+    .trace a { justify-items: center; font-size: clamp(0.8125rem, 1.25vw, 0.875rem); }
+    .trace li:first-child a { justify-items: start; }
+    .trace li:last-child a { justify-items: end; }
+    h1 { font-size: clamp(2rem, 2.6vw, 2.5rem); }
+  }
+
+  /* Keep the browser as the scroll container so the wheel works over either column. */
+  @media (width > 60rem) and (height >= 32rem) {
+    :global(html:has([data-setup])) { scroll-padding-block: 10rem 6rem; }
+    .top, .trace { position: sticky; top: 0; z-index: 7; background: var(--paper); }
+    .trace { top: 4.5rem; padding-bottom: 0.75rem; }
+    .trace::after { content: ""; position: absolute; inset: 100% 0 auto; height: 0.75rem; background: linear-gradient(var(--paper), transparent); pointer-events: none; }
+    .work { padding-block: 1.25rem 1.5rem; }
+    .result { scroll-margin-bottom: 0; }
+  }
 
   @media (max-width: 60rem) {
     .setup { grid-template: auto auto auto 1fr auto / minmax(0, 1fr); } .setup > :global(.stage) { grid-column: 1; grid-row: 3; }
