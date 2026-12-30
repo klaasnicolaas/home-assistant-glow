@@ -89,6 +89,16 @@ Open [Settings > Devices & services](https://my.home-assistant.io/redirect/integ
 </TabItem>
 </Tabs>
 
+### If Glow is not discovered
+
+Check [ESPHome in Home Assistant](https://my.home-assistant.io/redirect/integration/?domain=esphome) first. If your Glow is listed, open its device page and continue with the pulse rate.
+
+Otherwise, check that Glow and Home Assistant are on the same network. Find Glow’s IP address in your router’s list of connected devices.
+
+1. In **Settings > Devices & services**, select **Add integration** and search for **ESPHome**.
+2. Enter Glow’s IP address or hostname in **Host**. Leave **Port** at **6053**.
+3. Select **Submit** and follow the prompts. If asked, [check the encryption key](/faq/encryption-key-required/).
+
 ## 4. Set the pulse rate
 
 Open the Glow device page in Home Assistant and find **Pulse rate**. Enter the number next to **imp/kWh** on your meter. Does your meter say 1000? Then there is nothing to change.
@@ -105,7 +115,9 @@ Hold the black bulb of the sensor over the light on your meter. Then look at **M
 | Measuring | It works. Fix the sensor in place. |
 | No recent pulses | No flash for five minutes. That is normal when you use very little power. If the light does flash, check the position of the sensor. |
 
-The first power reading appears after two flashes.
+On the Glow device page, look under **Sensors**. **Power Consumption** shows the current power in watts (W) after two pulses. **Total Energy** increases with each pulse and is shown in kilowatt-hours (kWh).
+
+If the meter stops flashing, power can fall to 0 W while the total stays the same. Glow can still be connected.
 
 <Fragment slot="visual"><Image src={photo} alt="A finished Glow, with the sensor over the light of a Kamstrup meter" /></Fragment>
 </Split>

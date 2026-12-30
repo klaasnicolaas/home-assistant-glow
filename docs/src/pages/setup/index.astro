@@ -8,6 +8,7 @@ import Installer from '~/components/Installer.astro';
 import Stage from '~/components/setup/Stage.astro';
 import { boards } from '~/data/boards';
 
+const esphome = 'https://my.home-assistant.io/redirect/integration/?domain=esphome';
 const steps = [['meter', 'Meter'], ['board', 'Parts'], ['wiring', 'Wiring'], ['firmware', 'Firmware'], ['homeassistant', 'Connect'], ['pulses', 'Check']] as const;
 const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND', 'GND', 'GND', 'black'], ['led-Red', 'Red via resistor', 'R', 'red'], ['led-GND', 'Longest leg', 'GND', 'black'], ['led-Green', 'Green via resistor', 'G', 'green'], ['led-Blue', 'Blue via resistor', 'B', 'blue']] as const;
 ---
@@ -96,17 +97,32 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
       <section data-panel="homeassistant" tabindex="-1" hidden>
         <h1 class="display">Add Glow to Home Assistant</h1>
-        <p class="lead">Home Assistant finds Glow by itself when both are on the same network.</p>
+        <p class="lead">Connect Glow to the same network as Home Assistant.</p>
         <ol class="tasks">
           <li><h2>Open your devices</h2><p>In Home Assistant, go to <b>Settings</b>, then <b>Devices &amp; services</b>.</p><a class="btn btn-quiet" href="https://my.home-assistant.io/redirect/integrations/" target="_blank" rel="noopener">Open Devices &amp; services</a></li>
-          <li><h2>Add your Glow</h2><p>Select <b>Add</b> on the <b data-device-name>Home Assistant Glow</b> card, then <b>Submit</b>.</p></li>
+          <li><h2>Add your Glow</h2><p>Under <b>Discovered</b>, select <b>Add</b> on the <b data-device-name>Home Assistant Glow</b> card, then <b>Submit</b>.</p></li>
         </ol>
-        <details class="more"><summary>Need help?</summary><ul class="links"><li><p><b>No card?</b> Check that Glow and Home Assistant use the same network, then wait a minute and reload the page.</p></li><li><a class="link" href="/faq/encryption-key-required/">Home Assistant asks for an encryption key</a></li></ul></details>
+        <details class="more" data-help>
+          <summary>Glow not discovered?</summary>
+          <div class="links">
+            <p>Check <a class="link" href={esphome} target="_blank" rel="noopener">ESPHome</a> first. If your Glow is already listed, open its device page and continue to the signal check.</p>
+            <p>If Glow is missing, find its IP address in your router’s list of connected devices.</p>
+            <p>In <b>Devices &amp; services</b>, select <b>Add integration</b> and search for <b>ESPHome</b>. Enter Glow’s IP address or hostname in <b>Host</b>, leave <b>Port</b> at <b>6053</b> and select <b>Submit</b>.</p>
+            <a class="link" href="/faq/encryption-key-required/">Home Assistant asks for an encryption key</a>
+          </div>
+        </details>
       </section>
 
       <section data-panel="pulses" tabindex="-1" hidden>
         <h1 class="display">Does Glow see the flashes?</h1>
-        <p class="lead">Centre the sensor over the light marked <b>imp/kWh</b>. Open Glow in Home Assistant or on its local web page.</p>
+        <p class="lead">Centre the sensor over the light marked <b>imp/kWh</b>.</p>
+        <details class="more" data-help>
+          <summary>Find Glow in Home Assistant</summary>
+          <div class="links">
+            <p>In Home Assistant, go to <b>Settings</b> → <b>Devices &amp; services</b> → <a class="link" href={esphome} target="_blank" rel="noopener">ESPHome</a>. Select your Glow and look under <b>Diagnostic</b>.</p>
+            <p>Or open Glow’s IP address in a browser on the same network and look for <b>Measurement status</b>.</p>
+          </div>
+        </details>
         <fieldset class="choices" data-status><legend>Select the Measurement status you see</legend>
           <label><input type="radio" name="status" value="measuring" /><span><b>Measuring</b></span></label>
           <label><input type="radio" name="status" value="waiting" /><span><b>Waiting for pulses</b></span></label>
@@ -142,6 +158,14 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           <div><dt>Pulse rate on Glow</dt><dd data-rate-status></dd></div>
           <div data-parts-summary hidden><dt>Selected hardware</dt><dd><span data-sum-board></span> · <span data-sum-firmware></span></dd></div>
         </dl>
+        <details class="more" data-help>
+          <summary>Where are my readings?</summary>
+          <div class="links">
+            <p>Open your Glow device under <a class="link" href={esphome} target="_blank" rel="noopener">ESPHome</a> in Home Assistant and look under <b>Sensors</b>.</p>
+            <p><b>Power Consumption</b> shows watts (W) after two pulses. <b>Total Energy</b> adds up the energy from each pulse in kilowatt-hours (kWh).</p>
+            <p>Between flashes, power can drop to 0 W while the total stays the same. Glow can still be online.</p>
+          </div>
+        </details>
         <h2>Next steps</h2>
         <ul class="nextup">
           <li><a href="/docs/configuration/energy-dashboard/"><b>Add it to the Energy dashboard</b><span>See your use and costs per day</span></a></li>
@@ -233,6 +257,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .summary { margin: 1.75rem 0 2rem; font-size: 0.95rem; }
   .summary div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.65rem; border-bottom: 1px solid var(--line); }
   .summary dt { color: var(--ink-2); } .summary dd { text-align: right; font-weight: 650; }
+  [data-panel="done"] .more { margin-bottom: 2rem; }
   .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
 
   .move { grid-row: -2; position: sticky; bottom: 0; z-index: 6; padding-block: 1rem; background: var(--paper); border-top: 1px solid var(--line); } .move > div { display: flex; align-items: center; gap: 0.75rem; } .move p { order: -1; flex: 1; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); } .move [data-back] { order: -2; } .move [data-next] { min-width: 8.5rem; }
@@ -286,6 +311,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     .setup[data-view="start"] { grid-template-rows: auto auto 1fr; }
     .setup[data-view="start"] .work { grid-row: 2; padding-block: clamp(1.5rem, 5vh, 3rem) 2rem; }
     .setup[data-view="start"] > :global(.stage) { height: 100%; min-height: 11.25rem; }
+    [data-help], [data-help] a { scroll-margin-bottom: 6rem; }
     .routes { margin-top: 1.375rem; } .routes button { padding: 1rem; gap: 0.25rem 0.75rem; }
     .choices { margin-top: 1.125rem; }
     .checks label { scroll-margin-block: 39svh 5rem; }
@@ -363,6 +389,12 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     return allSteps.includes(id) ? id : 'start';
   };
   const reviewing = () => location.hash === '#review-meter';
+  $$<HTMLDetailsElement>('[data-help]').forEach((help) => {
+    help.addEventListener('toggle', () => {
+      if (help.open) help.scrollIntoView({ block: 'nearest' });
+    });
+  });
+
   const rateCheck = $<HTMLDetailsElement>('[data-review]');
   let previous = '';
 
