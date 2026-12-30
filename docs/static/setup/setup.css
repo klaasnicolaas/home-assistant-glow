@@ -1,0 +1,35 @@
+* { box-sizing: border-box }
+body {
+  margin: 0 auto;
+  width: min(94%, 35rem);
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #162f42;
+  background: #f0f7fa;
+}
+header, .actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap }
+header { margin: 7vh 0 1.75rem; font-weight: 700 }
+small { margin-left: auto }
+small, #badge { color: #075979; background: #d8f1fb; border-radius: 2rem; padding: .3rem .75rem; font-size: .82rem; font-weight: 600 }
+main { background: white; border: 1px solid #d5e5ec; border-radius: 1.4rem; padding: clamp(1.25rem, 5vw, 2.25rem); box-shadow: 0 12px 42px #164c6410 }
+h1 { margin: 0 0 .75rem; line-height: 1.2; letter-spacing: -.04em; font-size: clamp(1.65rem, 6vw, 2.15rem); overflow-wrap: anywhere }
+#device h1 { margin-top: .9rem }
+p, footer, .readings { color: #465f70; margin: .55rem 0 1.25rem }
+form { margin-top: 1.6rem }
+label, summary, button { font-weight: 650 }
+input, button { font: inherit; border-radius: .65rem; padding: .75rem 1rem }
+input { width: 100%; margin-top: .4rem; border: 1px solid #869fad; color: inherit; background: white }
+.actions { margin-top: 1rem }
+button { cursor: pointer; background: #006f99; border: 0; color: white; font-weight: 650 }
+button:hover { background: #005675 }
+button:disabled { opacity: .6; cursor: wait }
+.secondary { background: #edf6fa; color: #005675 }
+.secondary:hover { background: #d8eef7 }
+:focus-visible { outline: 3px solid #0089b8; outline-offset: 3px }
+details { margin-top: 1.6rem; padding-top: 1.25rem; border-top: 1px solid #d5e5ec }
+summary, a { cursor: pointer; color: #00648a }
+#hint, footer, details p, #device p, .readings { font-size: .91rem }
+footer { margin: 1.25rem 1rem 2rem; text-align: center }
+#message:empty { margin: 0 }
+#message { margin: 1rem 0 0; color: #075979; font-weight: 600 }
+.readings { display: flex; flex-wrap: wrap; gap: 1rem; background: #eff8fa; border-radius: .9rem; padding: 1rem; justify-content: space-between; margin-bottom: .5rem }
+.readings strong { display: block; font-size: 1.15rem; color: #15384d; font-variant-numeric: tabular-nums }
