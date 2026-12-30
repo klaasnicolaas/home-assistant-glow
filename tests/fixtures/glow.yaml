@@ -1,0 +1,61 @@
+---
+esphome:
+  name: glow-test
+
+host:
+
+packages:
+  meter: !include ../../components/pulse_meter.yaml
+
+substitutions:
+  pulse_pin:
+    number: 26
+    id: pulse_input
+
+api:
+  port: !env_var GLOW_PORT
+  encryption:
+    key: !env_var GLOW_KEY
+  batch_delay: 0ms
+  services:
+    - service: set_clock
+      variables:
+        epoch_seconds: int
+      then:
+        - lambda: id(epoch) = epoch_seconds;
+    - service: send_pulses
+      variables:
+        count: int
+      then:
+        # Keep each batch together until the next pulse meter loop.
+        - lambda: |-
+            for (int i = 0; i < count; ++i) {
+              delay(3);
+              id(pulse_input).trigger_interrupt();
+            }
+
+preferences:
+  flash_write_interval: 100ms
+
+globals:
+  - id: epoch
+    type: int64_t
+    initial_value: '0'
+
+time:
+  - platform: template
+    id: homeassistant_time
+    timezone: UTC
+    lambda: return id(epoch);
+
+sensor:
+  - id: !extend sensor_energy_pulse_meter
+    timeout: 1s
+
+script:
+  - id: on_pulse
+    then: []
+
+button:
+  - platform: restart
+    name: Restart
