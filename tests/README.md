@@ -29,6 +29,8 @@ interval to 100 ms. The restart button requests a clean ESPHome shutdown.
 | Scenario | Expected readings in kWh |
 | --- | --- |
 | Batch | 250 pulses at 1000 imp/kWh give 0.250 daily and total. |
+| Burst and silence | At 10000 imp/kWh, both sensors report the same sequence ending at 0.001, without idle repeats. |
+| Last second | Three pulses at 23:59:59 publish 0.003 before two more give 0.002 daily and 0.005 total the next day. |
 | Resume | After zero power and an eight-hour clock jump, one more pulse gives 0.251. |
 | Midnight | Daily drops to 0 without a pulse. Total stays at 0.010. |
 | Clock sync | Total reaches 0.010 before sync. Daily is unavailable until sync, then reaches 0.010. |
