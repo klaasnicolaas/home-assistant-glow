@@ -34,11 +34,13 @@ class Glow:
         self.keys = {entity.name: entity.key for entity in entities}
         self.services = {service.name: service for service in services}
         self.states = {}
+        self.history = {}
         self.changed = asyncio.Event()
         client.subscribe_states(self._update)
 
     def _update(self, state):
         self.states[state.key] = state.state
+        self.history.setdefault(state.key, []).append(state.state)
         self.changed.set()
 
     async def expect(self, readings):

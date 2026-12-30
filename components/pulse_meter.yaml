@@ -153,19 +153,29 @@ script:
             }
           }
 
-          if (!now.is_valid()) return;
-
-          const int today = now.year * 10000 + now.month * 100 + now.day_of_month;
-          if (date != today || !std::isfinite(energy) || energy < 0) {
-            date = today;
-            energy = 0;
+          const bool valid = now.is_valid();
+          if (valid) {
+            const int today = now.year * 10000 + now.month * 100 + now.day_of_month;
+            if (date != today || !std::isfinite(energy) || energy < 0) {
+              date = today;
+              energy = 0;
+            }
+            if (std::isfinite(pending) && pending > 0) energy += pending;
+            pending = 0;
           }
-          if (std::isfinite(pending) && pending > 0) energy += pending;
-          pending = 0;
 
-          const float value = energy;
-          if (id(sensor_total_daily_energy).state != value) {
-            id(sensor_total_daily_energy).publish_state(value);
+          // Normally only the one-second timer (reading = -1) publishes changes.
+          // At 23:59:59 the next tick could already have reset Daily Energy.
+          const bool last_second = valid && now.hour == 23 && now.minute == 59 && now.second == 59;
+          if (reading >= 0 && !last_second) return;
+
+          const float lifetime = total;
+          const float daily = energy;
+          if (id(sensor_total_energy).state != lifetime) {
+            id(sensor_total_energy).publish_state(lifetime);
+          }
+          if (valid && id(sensor_total_daily_energy).state != daily) {
+            id(sensor_total_daily_energy).publish_state(daily);
           }
 
 sensor:
@@ -189,22 +199,24 @@ sensor:
       - lambda: return x * ((60.0 / id(select_pulse_rate).state) * 1000.0);
 
     total:
-      id: sensor_total_energy
-      name: 'Total Energy'
-      unit_of_measurement: kWh
-      icon: mdi:circle-slice-3
-      state_class: total_increasing
-      device_class: energy
-      accuracy_decimals: 3
-      filters:
-        # on_raw_value runs before filters, including the zero reading at boot.
-        - lambda: return id(total_energy_kwh);
+      id: raw_pulse_total
+      internal: true
       on_raw_value:
         then:
           - script.execute:
               id: update_energy
               reading: !lambda return x;
           - script.execute: on_pulse
+
+  - platform: template
+    id: sensor_total_energy
+    name: 'Total Energy'
+    unit_of_measurement: kWh
+    icon: mdi:circle-slice-3
+    state_class: total_increasing
+    device_class: energy
+    accuracy_decimals: 3
+    update_interval: never
 
   # Total day usage
   - platform: template

@@ -30,6 +30,10 @@ Glow also has a **Total Energy** sensor. Either one works, but do not add both. 
 
 Not sure? Take **Daily Energy**. If you ever change the total by hand, the dashboard could count that jump as energy you used.
 
+## How often do the readings update?
+
+From version 6.0.0, Glow counts each accepted pulse and sends changed energy readings once a second. During the last second before midnight, Glow sends changes as they happen so Home Assistant can receive the final daily reading before it resets. **Power Consumption** keeps its usual update rate.
+
 ## Match the total to your meter
 
 You can make **Total Energy** show the same number as the display on your meter.
