@@ -4,6 +4,7 @@ import X from '@lucide/astro/icons/x';
 import { nav, repo } from '~/data/links';
 import GitHubMark from './GitHubMark.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import NavLinks from './NavLinks.astro';
 import Wordmark from './Wordmark.astro';
 const path = Astro.url.pathname;
 const here = (href: string) => path.startsWith(href.replace('introduction/', ''));
@@ -12,9 +13,7 @@ const here = (href: string) => path.startsWith(href.replace('introduction/', '')
 <header class="bar">
   <div class="wrap row">
     <Wordmark />
-    <nav class="links" aria-label="Main">
-      {nav.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
-    </nav>
+    <div class="desktop"><NavLinks /></div>
     <div class="tools">
       <a class="icon" href={repo} aria-label="Glow on GitHub"><GitHubMark /></a>
       <ThemeToggle />
@@ -24,37 +23,38 @@ const here = (href: string) => path.startsWith(href.replace('introduction/', '')
       </button>
     </div>
   </div>
-  <div id="menu" class="menu" hidden>
-    <nav class="wrap" aria-label="Menu">
-      <a href="/">Home</a>
-      {nav.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
-      <a href={repo}>GitHub</a>
-      <a class="btn btn-primary" href="/install/">Install firmware</a>
-    </nav>
+  <div id="menu" class="menu" inert>
+    <div class="panel">
+      <nav class="wrap" aria-label="Menu">
+        <a href="/">Home</a>
+        {nav.map((l) => <a href={l.href} aria-current={here(l.href) ? 'page' : undefined}>{l.label}</a>)}
+        <a href={repo}>GitHub</a>
+        <a class="btn btn-primary" href="/install/">Install firmware</a>
+      </nav>
+    </div>
   </div>
 </header>
 
 <style>
   .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.2s; }
-  .bar[data-stuck], .bar:has(.menu:not([hidden])) { border-color: var(--line); }
-  .bar:has(.menu:not([hidden])) { background: var(--paper); }
+  .bar[data-stuck], .bar:has(.menu:not([inert])) { border-color: var(--line); }
+  .bar:has(.menu:not([inert])) { background: var(--paper); }
   .row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 4rem; }
-  .links { display: flex; gap: 2rem; }
-  .links a { position: relative; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); text-decoration: none; padding: 0.5rem 0; transition: color 0.16s; }
-  .links a:hover, .links a[aria-current] { color: var(--ink); }
-  .links a[aria-current]::after { content: ''; position: absolute; inset: auto 0 0.125rem; height: 2px; border-radius: 1px; background: var(--ink); }
   .tools { display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem; }
   .install { margin-left: 0.75rem; }
   .icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); color: var(--ink-2); background: none; border: 0; cursor: pointer; transition: color 0.16s, background-color 0.16s; }
   .icon:hover { color: var(--ink); background: var(--sunken); }
   .burger { display: none; margin-right: -0.5rem; }
   .burger[aria-expanded='true'] :global(.open), .burger[aria-expanded='false'] :global(.close) { display: none; }
+  .menu { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.2s ease-out, opacity 0.16s; }
+  .menu[inert] { grid-template-rows: 0fr; opacity: 0; }
+  .panel { min-height: 0; max-height: calc(100dvh - 4rem); overflow-y: auto; }
   .menu nav { display: grid; padding-block: 0.5rem 1.5rem; }
   .menu a:not(.btn) { padding: 0.875rem 0; font-size: 1.1875rem; font-weight: 550; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
   .menu .btn { margin-top: 1.5rem; }
   @media (max-width: 60rem) {
     .row { grid-template-columns: 1fr auto; }
-    .links, .install, .tools > a.icon { display: none; }
+    .desktop, .install, .tools > a.icon { display: none; }
     .burger { display: grid; }
   }
 </style>
@@ -66,8 +66,8 @@ const here = (href: string) => path.startsWith(href.replace('introduction/', '')
   const stick = () => bar.toggleAttribute('data-stuck', scrollY > 8);
   addEventListener('scroll', stick, { passive: true });
   stick();
-  const set = (open: boolean) => { menu.hidden = !open; burger.setAttribute('aria-expanded', String(open)); };
-  burger.addEventListener('click', () => set(!!menu.hidden));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); burger.focus(); } });
-  matchMedia('(min-width: 60rem)').addEventListener('change', () => set(false));
+  const set = (open: boolean) => { menu.inert = !open; burger.setAttribute('aria-expanded', String(open)); };
+  burger.addEventListener('click', () => set(menu.inert));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.inert) { set(false); burger.focus(); } });
+  matchMedia('(max-width: 60rem)').addEventListener('change', () => set(false));
 </script>
