@@ -1,0 +1,106 @@
+---
+/** Firmware choice and the connect button. Shared by /install and the guided setup. */
+interface Props { setup?: boolean }
+const { setup } = Astro.props;
+const variants = [
+  { id: 'standard', manifest: 'home-assistant-glow', name: 'Standard', d: 'For a Glow with the RGB status light.' },
+  { id: 'basic', manifest: 'glow-basic', name: 'Basic', d: 'Sensor only, no status light.' },
+];
+// The release workflow publishes the firmware next to the live site. Point this elsewhere to test other builds.
+const host = import.meta.env.PUBLIC_FIRMWARE_URL ?? 'https://glow-energy.io';
+---
+
+<div class="installer" data-installer>
+  <fieldset>
+    <legend>Which firmware?</legend>
+    {variants.map((v, i) => (
+      <label><input type="radio" name="variant" value={v.id} data-manifest={`${host}/${v.manifest}/manifest.json`} checked={i === 0} /><span><b>{v.name}</b>{v.d}</span></label>
+    ))}
+  </fieldset>
+  <p class="support" data-support role="status">Checking your browser</p>
+  <button class="btn btn-primary" type="button" data-connect disabled>Connect your board</button>
+  {!setup && <p class="hint">Your board type is detected for you. New to Glow? <a class="link" href="/setup/">Start with the guided setup</a>.</p>}
+</div>
+
+<style>
+  .installer { display: grid; gap: 1.25rem; justify-items: start; }
+  fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; border: 0; padding: 0; }
+  legend { font-weight: 650; margin-bottom: 0.75rem; }
+  label { display: flex; gap: 0.75rem; padding: 0.875rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); cursor: pointer; background: var(--surface); transition: border-color 0.16s; }
+  label:hover { border-color: var(--ink-3); }
+  label:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input { accent-color: var(--blue); width: 1.125rem; height: 1.125rem; margin-top: 0.2rem; flex: none; outline: none; }
+  label span { font-size: 0.9375rem; color: var(--ink-2); line-height: 1.5; } b { display: block; font-size: 1rem; font-weight: 650; color: var(--ink); }
+  .support { color: var(--ink-2); padding-left: 1rem; border-left: 3px solid var(--line-strong); }
+  .support[data-ok='true'] { border-color: var(--blue); } .support[data-ok='false'] { border-color: var(--glow); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hint { color: var(--ink-2); }
+  @media (max-width: 34rem) { fieldset { grid-template-columns: 1fr; } .btn { width: 100%; } }
+</style>
+
+<style is:global>
+  /* The dialog of ESP Web Tools, in the colours of the site */
+  ewt-install-dialog, ewt-no-port-picked-dialog {
+    --roboto-font: var(--font-sans, system-ui);
+    --text-color: var(--ink-2);
+    --danger-color: var(--alarm);
+    --md-sys-color-primary: var(--blue);
+    --md-sys-color-on-primary: var(--on-blue);
+    --md-sys-color-on-surface: var(--ink);
+    --md-sys-color-on-surface-variant: var(--ink-2);
+    --md-sys-color-surface: var(--surface);
+    --md-sys-color-surface-container: var(--surface);
+    --md-sys-color-surface-container-high: var(--surface);
+    --md-sys-color-surface-container-highest: var(--sunken);
+    --md-sys-color-secondary-container: var(--blue-soft);
+    --md-sys-color-on-secondary-container: var(--ink);
+    --md-sys-color-outline: var(--line-strong);
+    --md-sys-color-outline-variant: var(--line);
+    position: relative;
+    z-index: 30; /* above the sticky header */
+    color: var(--ink);
+  }
+</style>
+
+<script>
+  import { isSerialSupported, preloadSerialSupport } from 'esp-web-tools/dist/util/serial.js';
+
+  document.querySelectorAll<HTMLElement>('[data-installer]').forEach((el) => {
+    const status = el.querySelector<HTMLElement>('[data-support]')!;
+    const button = el.querySelector<HTMLButtonElement>('[data-connect]')!;
+    const say = (ok: boolean, text: string) => { status.dataset.ok = String(ok); status.textContent = text; button.disabled = !ok; };
+    const chosen = () => el.querySelector<HTMLInputElement>('[name=variant]:checked')!.dataset.manifest!;
+
+    if (!isSerialSupported() || !isSecureContext) {
+      say(false, 'This browser cannot reach USB devices. Open this page in Chrome or Edge on a computer.');
+      return;
+    }
+    preloadSerialSupport();
+    // Load the tool ahead of the click: the browser only shows its USB list shortly after one
+    const tool = import('esp-web-tools/dist/connect.js');
+
+    const check = async () => {
+      const url = chosen();
+      say(false, 'Looking up the latest firmware');
+      try {
+        await tool;
+        const reply = await fetch(url);
+        if (!reply.ok) throw new Error(String(reply.status));
+        const { version } = (await reply.json()) as { version?: string };
+        if (url === chosen()) say(true, `${version ? `Version ${version} is ready` : 'The firmware is ready'}. Connect the board with a USB cable first.`);
+      } catch {
+        if (url !== chosen()) return;
+        say(false, 'The firmware could not be loaded. Check your connection and reload the page. If it keeps failing, ');
+        const a = Object.assign(document.createElement('a'), { className: 'link', href: 'https://github.com/klaasnicolaas/home-assistant-glow/issues', textContent: 'report it on GitHub' });
+        status.append(a, '.');
+      }
+    };
+    el.addEventListener('change', check);
+    button.addEventListener('click', async () => {
+      const { connect } = await tool;
+      connect({ manifest: chosen(), getAttribute: () => null } as unknown as Parameters<typeof connect>[0]);
+    });
+    check();
+  });
+</script>

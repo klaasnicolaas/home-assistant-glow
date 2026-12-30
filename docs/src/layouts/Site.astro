@@ -1,0 +1,45 @@
+---
+import '~/styles/global.css';
+import '~/styles/site.css';
+import Nav from '~/components/Nav.astro';
+import Footer from '~/components/Footer.astro';
+interface Props { title: string; description: string; bare?: boolean }
+const { title, description, bare } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL('/img/share.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Home Assistant Glow blog" href="/blog/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('starlight-theme'); } catch {}
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body class="font-sans text-body">
+    <a href="#main" class="skip">Skip to content</a>
+    {!bare && <Nav />}
+    <main id="main"><slot /></main>
+    {!bare && <Footer />}
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: 1rem; top: -4rem; z-index: 30; padding: 0.75rem 1rem; background: var(--surface); border-radius: var(--radius-control); }
+  .skip:focus { top: 0.75rem; }
+</style>

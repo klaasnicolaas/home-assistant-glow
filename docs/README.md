@@ -1,41 +1,37 @@
-# Website
+# Home Assistant Glow website
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The source of [glow-energy.io](https://glow-energy.io). A published release builds the firmware into `public/` and deploys both to GitHub Pages.
 
-### Installation
+Astro, Starlight, TypeScript, Tailwind CSS and Lucide. Static output, no backend.
 
-```
-$ yarn
-```
-
-### Local Development
-
-```
-$ yarn start
+```sh
+npm install
+npm run dev      # http://localhost:4321
+npm run check    # types
+npm run build    # build/
+python3 scripts/check-links.py     # every internal link and anchor
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+## Where things are
 
-### Build
+| Path | What |
+|---|---|
+| `src/styles/global.css` | Design tokens for both themes, shared by the site and the docs |
+| `src/styles/docs.css` | Starlight, wearing those tokens |
+| `src/scripts/pulse.ts` | The one clock behind every flash on the page |
+| `src/components/home/` | Homepage sections |
+| `src/pages/setup/` | Guided setup |
+| `src/content/docs/` | Documentation and FAQ |
+| `src/content/blog/` | Blog posts; the file name is the address |
+| `public/cases/` | Case files for 3D printing |
+| `astro.config.mjs` | Also holds the redirects from the earlier site |
 
-```
-$ yarn build
-```
+## Rules worth keeping
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+- Yellow belongs to the device and its light. Anything you can press is blue.
+- One flash is one watt-hour at 1000 imp/kWh. The demo runs in real time, so the numbers always agree.
+- Every product image has a light, a dark and a flash version.
 
-### Deployment
+## Firmware
 
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+`src/components/Installer.astro` uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/). It reads the manifests that the release workflow already publishes on glow-energy.io, for the standard and the basic firmware. Set `PUBLIC_FIRMWARE_URL` to test other builds.
