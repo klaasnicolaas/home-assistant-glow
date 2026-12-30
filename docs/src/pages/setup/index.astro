@@ -5,6 +5,7 @@ import Wordmark from '~/components/Wordmark.astro';
 import ThemeToggle from '~/components/ThemeToggle.astro';
 import TapReader from '~/components/TapReader.astro';
 import Installer from '~/components/Installer.astro';
+import PulseCheck from '~/components/setup/PulseCheck.astro';
 import Stage from '~/components/setup/Stage.astro';
 import { boards } from '~/data/boards';
 
@@ -123,15 +124,21 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
           <label><input type="radio" name="status" value="quiet" /><span><b>No recent pulses</b></span></label>
         </fieldset>
         <div aria-live="polite">
-          <div class="result" data-status-for="measuring" hidden><h2>Glow is receiving pulses.</h2><p>Before fixing the sensor in place, <a class="link" href="/docs/configuration/pulse-diagnostics/">compare the count with the flashes</a>.</p></div>
+          <div class="result" data-status-for="measuring" hidden><h2>Glow is receiving pulses.</h2><p>Compare the counts below before fixing the sensor in place.</p></div>
           <div class="result" data-status-for="waiting" hidden><h2>Glow has not seen a flash yet.</h2><p>Move the sensor a few millimetres at a time and wait for the meter to flash. Still nothing? <a class="link" href="/faq/wrong-soldered-diode/">Check the photodiode</a>.</p></div>
           <div class="result" data-status-for="quiet" hidden><h2>No flash for five minutes.</h2><p>That is normal when you use very little. Switch on a kettle. If the light flashes and this text stays, move the sensor.</p></div>
         </div>
+        <PulseCheck />
       </section>
 
       <section data-panel="done" tabindex="-1" hidden>
         <h1 class="display" data-outcome>Setup summary</h1>
         <p class="lead" data-advice></p>
+        <div class="conversion" data-conversion hidden>
+          <b data-counts></b>
+          <p data-energy></p>
+          <p data-rate-help>Energy looks wrong? <a class="link" href="#review-meter">Review the meter label</a> and check Pulse rate on Glow.</p>
+        </div>
         <a class="link" href="#pulses">Review pulse rate and sensor placement</a>
         <dl class="summary">
           <div><dt>Meter label</dt><dd class="num" data-rate-out></dd></div>
@@ -142,7 +149,6 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
         <ul class="nextup">
           <li><a href="/docs/configuration/energy-dashboard/"><b>Add it to the Energy dashboard</b><span>See your use and costs per day</span></a></li>
           <li><a href="/docs/hardware/cases/"><b>Print the cases</b><span>They keep daylight out and the sensor in place</span></a></li>
-          <li><a href="/docs/configuration/pulse-diagnostics/"><b>Check the count</b><span>Compare Glow with your meter</span></a></li>
         </ul>
         <button type="button" class="link again" data-restart>Start over</button>
       </section>
@@ -220,6 +226,10 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   .tasks p { margin-top: 0.25rem; color: var(--ink-2); } .tasks .btn, .tasks :global(.installer) { margin-top: 1rem; } .tasks :global(.installer .btn) { margin-top: 0; }
   .hand { display: grid; gap: 0.5rem; justify-items: start; } .hand .btn { margin-top: 0.75rem; } .hand span { font-size: 0.9375rem; } .hand[hidden] { display: none; }
 
+  .conversion { margin-block: 1.25rem; padding-left: 1rem; border-left: 3px solid var(--glow); font-variant-numeric: tabular-nums; }
+  .conversion p { margin-top: 0.375rem; }
+  [data-rate-help] { font-size: 0.9375rem; color: var(--ink-2); }
+  [data-advice] + [hidden] + a { display: inline-block; margin-top: 1rem; }
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; padding: 1.125rem 0; border-block: 1px solid var(--line-strong); } .summary dt { font-size: 0.875rem; color: var(--ink-2); } .summary dd { font-weight: 650; }
   .nextup { margin-top: 0.5rem; } .nextup li { border-bottom: 1px solid var(--line); } .nextup a { display: grid; padding: 0.75rem 0; text-decoration: none; } .nextup a:hover b { color: var(--blue); } .nextup span { color: var(--ink-2); font-size: 0.9375rem; } .again { margin-top: 1.5rem !important; }
 
@@ -281,7 +291,9 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   import { onPulse } from '~/scripts/pulse';
   import { showOnLcd } from '~/scripts/lcd';
 
-  type State = { existing: boolean; checked: boolean; step: string; meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
+  import { messages, pulseCheck, tally, validComparison, type Comparison } from '~/scripts/pulseCheck';
+
+  type State = { comparison?: Comparison; existing: boolean; checked: boolean; step: string; meter: string; imp: number; board: string; led: string; status: string; done: string[]; wires: string[] };
   // Earlier sessions recorded default choices as answers. Only restore explicit selections.
   const KEY = 'glow-setup-v2';
   const fresh = (): State => ({ existing: false, checked: false, step: '', meter: '', imp: 0, board: 'esp32', led: 'on', status: '', done: [], wires: [] });
@@ -300,6 +312,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (saved && validBoard(saved.board) && choices('led', saved.led) && Array.isArray(saved.done) && Array.isArray(saved.wires)) {
       state = { ...fresh(), ...saved };
+      if (!validComparison(state.comparison)) delete state.comparison;
       if (!choices('meter', state.meter)) state.meter = '';
       if (!choices('status', state.status)) state.status = '';
       if (state.meter !== 'led' || !validRate(state.imp)) state.imp = 0;
@@ -345,6 +358,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   function render(focus = false) {
     const id = current();
+    if (id !== 'pulses') check.reset();
     if (!checkSteps.includes(id)) state.existing = false;
     const ids = steps(), i = ids.indexOf(id);
     const scene = id === 'start' ? 'meter' : id;
@@ -373,16 +387,19 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
 
   function buttons() {
     const id = current();
-    const detour = (id === 'meter' && ['s0', 'disc'].includes(state.meter)) || (id === 'pulses' && state.status !== 'measuring');
-    next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? 'Finish' : reviewing() ? 'Return to check' : 'Continue';
+    const detour = id === 'meter' && ['s0', 'disc'].includes(state.meter);
+    const finish = state.comparison ? 'View summary' : 'Skip check';
+    next.textContent = id === 'done' ? 'Close' : detour ? 'Continue anyway' : id === 'pulses' ? finish : reviewing() ? 'Return to check' : 'Continue';
     next.className = `btn ${detour ? 'btn-quiet' : 'btn-primary'}`;
   }
 
-  const outcomes: Record<string, [string, string]> = {
-    measuring: ['Your Glow is counting', 'You selected Measuring. Compare the pulse count with the flashes on your meter to check the alignment.'],
-    waiting: ['Waiting for the first pulse', 'Check that the sensor covers the light. Watch for a flash and check Measurement status again.'],
-    quiet: ['No recent pulses', 'Glow saw pulses earlier. Check the sensor position if the meter is flashing now.'],
-    unknown: ['Finish setting up your Glow', 'Open the device in Home Assistant and check Measurement status to confirm that Glow sees the flashes.'],
+  const check = pulseCheck($('[data-comparison]'), (value) => {
+    state.comparison = value;
+    sync();
+  });
+  $('[data-skip]').onclick = () => {
+    if (state.comparison?.kind === 'pending') state.comparison = { kind: 'skipped' };
+    next.click();
   };
 
   function sync() {
@@ -425,6 +442,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     // Placing
     const place = $('[data-scene=pulses]');
     place.dataset.state = state.status || 'waiting';
+    $('[data-mock-status]').closest('dl')!.hidden = !state.status;
     $('[data-mock-status]').textContent = { measuring: 'Measuring', quiet: 'No recent pulses' }[state.status] ?? 'Waiting for pulses';
     $$('[data-device-name]').forEach((el) => (el.textContent = !hasParts ? 'Glow' : led ? 'Home Assistant Glow' : 'Glow Basic'));
     const rate = state.imp ? `${state.imp} imp/kWh` : 'Unknown';
@@ -434,7 +452,20 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
     $('[data-later]').hidden = !state.imp || state.checked;
     confirmRate.checked = state.checked;
     // Finish
-    const [title, advice] = Object.hasOwn(outcomes, state.status) ? outcomes[state.status] : outcomes.unknown;
+    check.show(state.comparison);
+    const result = state.comparison ?? { kind: 'skipped' };
+    const [title, advice] = messages[result.kind];
+    $('[data-counts]').textContent = tally(result);
+    const energy = $('[data-energy]');
+    const counted = 'pulses' in result;
+    $('[data-conversion]').hidden = !counted;
+    $('[data-rate-help]').hidden = !state.checked;
+    if (counted && state.checked && state.imp) {
+      const kWh = (result.pulses / state.imp).toLocaleString('en', { minimumFractionDigits: 3, maximumFractionDigits: 6 });
+      energy.textContent = `${result.pulses} pulses ÷ ${state.imp} imp/kWh ≈ ${kWh} kWh.`;
+    } else {
+      energy.textContent = 'Check Pulse rate on Glow to convert these pulses to energy.';
+    }
     $('[data-outcome]').textContent = title;
     $('[data-advice]').textContent = advice;
     $('[data-rate-out]').textContent = rate;
@@ -456,6 +487,8 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
   confirmRate.addEventListener('change', () => { state.checked = !!state.imp && confirmRate.checked; sync(); });
 
   for (const k of ['meter', 'board', 'led', 'status'] as const) $$<HTMLInputElement>(`[name=${k}]`).forEach((r) => r.addEventListener('change', () => {
+    check.reset();
+    delete state.comparison;
     if (k !== 'status') {
       state.status = '';
       state.checked = false;
@@ -518,6 +551,7 @@ const wires = [['VCC', 'VCC', '3V3', 'red'], ['DO', 'DO', 'DO', 'yellow'], ['GND
       imp.focus();
       return;
     }
+    if (id === 'pulses' && !state.comparison) state.comparison = { kind: 'skipped' };
     if (!state.done.includes(id)) state.done.push(id);
     save();
     location.hash = reviewing() ? 'pulses' : ids[i + 1]!;
