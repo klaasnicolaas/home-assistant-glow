@@ -53,9 +53,17 @@ Legacy page redirects and section links are mapped in `src/data/legacy.json` and
 
 Mention the end of ESP8266 support in the 6.0.0 release notes and link to [the recovery guide](https://glow-energy.io/faq/esp8266/). Keep the original USB images in `public/legacy/5.0.0/` separate from the release manifests.
 
-1. Publish the redesigned site with the 6.0.0 firmware. The default preview uses the current production manifests. To test the candidate, set `PUBLIC_FIRMWARE_URL` to an HTTPS origin serving the candidate files under the same paths and rebuild.
+### Test a release candidate
+
+1. Set `project_version` to `X.Y.Z` in all four supported YAML files on `release/vX.Y.Z`. Push the firmware changes or run **Build firmware** manually on that branch. The build fetches packages from the exact commit and checks each version against the branch name. No tag or deployment is needed.
+2. Open the successful **branch** run. PR builds still use `pr-N`. Download the `home-assistant-glow` and `glow-basic` artifacts within seven days. Extract each into its own matching folder under `docs/public/`, with `manifest.json` directly inside each folder.
+3. The default preview uses production firmware. Serve the candidate folders from an isolated HTTPS origin, set `PUBLIC_FIRMWARE_URL` to that origin and rebuild the preview. Use a spare board. The firmware itself still checks the production update URL.
+
+### Check the site and publish
+
+1. Build the site with the candidate folders in place. Keep preview files out of the release commit.
 2. Run `npm ci`, `npm run check`, `npm run build` and `python3 scripts/check-links.py` from this directory. Open the production build on a phone and desktop. Check the installer, search, setup handoff, light and dark themes, and old links from `src/data/legacy.json` and `src/data/headings.json`.
-3. Inspect the Pages artifact before publishing. Both `home-assistant-glow/manifest.json` and `glow-basic/manifest.json` must reference the intended release and contain exactly one ESP32 and one ESP32-C3 build each. Keep both URLs stable for devices running 5.0.0. Adding an ESP8266 entry would offer the shared release version to unsupported devices. Verify that every factory part and OTA file exists at its listed path. Run `node scripts/verify-firmware.mjs X.Y.Z` from `docs/` against the assembled site. Save both firmware artifacts and the last known good site before switching production.
+3. Inspect the assembled site before publishing. Both `home-assistant-glow/manifest.json` and `glow-basic/manifest.json` must reference the intended release and contain exactly one ESP32 and one ESP32-C3 build each. Keep both URLs stable for devices running 5.0.0. Adding an ESP8266 entry would offer the shared release version to unsupported devices. Verify that every factory part and OTA file exists at its listed path. Run `node scripts/verify-firmware.mjs X.Y.Z` from `docs/` against the assembled site. Save both firmware artifacts and the last known good site before switching production.
 4. Flash a spare board over USB with the candidate. Verify Wi-Fi provisioning, discovery, pulse rate and measurement status against the meter. After publication check both live manifests and the installer again.
 
 ### Recover the website
